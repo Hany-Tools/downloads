@@ -1,0 +1,5 @@
+# upload only what the site needs
+*
+!site/
+!site/**
+!vercel.json

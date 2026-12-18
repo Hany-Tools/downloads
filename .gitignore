@@ -1,2 +1,4 @@
 __pycache__/
 _site/
+.vercel/
+site/index.json

@@ -1,0 +1,50 @@
+# Builds index.json from the releases and deploys the download page + index.json to Vercel:
+# https://hany-tools-downloads.vercel.app/
+# Runs whenever a release is added, changed or removed, on every push to main, and by hand.
+#
+# Needs the repository secret VERCEL_TOKEN (a Vercel token for the "seiffhanys-projects" team; see
+# .env.example and set-secrets.ps1 in the work folder). The first deploy creates the Vercel project.
+name: Deploy
+
+on:
+  release:
+    types: [published, edited, deleted]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one at a time, and none dropped: a release fires several events at once
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  VERCEL_SCOPE: seiffhanys-projects
+  VERCEL_PROJECT: hany-tools-downloads
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # a release event runs from the release's tag: always deploy main
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: index.json from the releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/make_index.py site
+      - name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "${VERCEL_TOKEN:-}" ]; then echo "::error::The repository secret VERCEL_TOKEN is missing (set it with set-secrets.ps1)."; exit 1; fi
+          npm install --global --silent vercel@latest
+          # links this folder to the project, creating it on the first run
+          vercel link --yes --project "$VERCEL_PROJECT" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
+          url=$(vercel deploy --prod --yes --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN")
+          echo "Deployed: $url"
+          echo "Live at https://$VERCEL_PROJECT.vercel.app/" >> "$GITHUB_STEP_SUMMARY"
