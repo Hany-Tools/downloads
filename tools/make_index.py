@@ -2,7 +2,9 @@
 
 Every release made by a program repo carries a release.json asset (name, version, zip, sha256, ...).
 This script reads all of them and writes one index.json: per program its latest version (and the latest
-preview, if newer), plus every version. Hany Tools Launcher and the download page read only this file.
+preview, if newer), plus every version. It also copies components.json (large files programs need, with
+their official download links and checksums) into the "components" list. Hany Tools Launcher and the
+download page read only this file.
 
     python tools/make_index.py <out folder>      (GH_TOKEN and GITHUB_REPOSITORY in the environment)
 """
@@ -42,6 +44,16 @@ def version_key(v):
     major, minor, patch, pre = m.groups()
     # a final version sorts after its previews: 1.2.0-beta < 1.2.0
     return (int(major), int(minor), int(patch), 0 if pre else 1, pre or "")
+
+
+def load_components():
+    """components.json: each entry gets its total size; the launcher installs from 'sources' and checks 'files'."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "components.json")
+    with open(path, encoding="utf-8") as f:
+        items = json.load(f)["components"]
+    for c in items:
+        c["size"] = sum(f["size"] for f in c["files"])
+    return items
 
 
 def main(out_dir):
@@ -85,6 +97,10 @@ def main(out_dir):
         newest = p["versions"][0]
         p["preview"] = newest if newest["prerelease"] and (not finals or version_key(newest["version"]) > version_key(finals[0]["version"])) else None
         (components if p.get("kind") == "component" else programs).append(p)
+
+    known = {c["key"] for c in components}
+    components += [c for c in load_components() if c["key"] not in known]
+    components.sort(key=lambda c: c["key"])
 
     index = {
         "schema": 1,

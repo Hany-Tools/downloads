@@ -1,0 +1,126 @@
+{
+ "schema": 1,
+ "about": "Components = large files some programs need that are not part of any program's own release. We do not rehost what has an official download: every source below is the original publisher's file, pinned to one exact version, and every file it yields is pinned by size and SHA-256. 'to' / 'take' paths are where the programs look for the file today, relative to the program's folder. A source marked private needs a GitHub token that can read Hany-Tools/components. tools/check_components.py downloads every source and checks it; tools/make_index.py copies this list into index.json.",
+ "components": [
+  {
+   "key": "ffmpeg",
+   "name": "ffmpeg",
+   "version": "7.1.3-1",
+   "summary": "Video and audio engine (Jellyfin's Windows build of FFmpeg 7.1.3).",
+   "summary_ar": "محرك الفيديو والصوت (نسخة Jellyfin من FFmpeg 7.1.3 لويندوز).",
+   "license": "GPL-3.0 (FFmpeg); this build also contains the FDK-AAC encoder",
+   "homepage": "https://github.com/jellyfin/jellyfin-ffmpeg/releases/tag/v7.1.3-1",
+   "used_by": ["movie-editor", "movie-joiner", "movie-audio-sync", "subtitle-sync", "video-grabber"],
+   "sources": [
+    {
+     "type": "zip",
+     "url": "https://github.com/jellyfin/jellyfin-ffmpeg/releases/download/v7.1.3-1/jellyfin-ffmpeg_7.1.3-1_portable_win64-clang-gpl.zip",
+     "size": 60141367,
+     "sha256": "1de172f457c0d7a17afcaca6085a7b21e884a9cdcb2435ef61e546823ca00661",
+     "take": {"ffmpeg.exe": "ffmpeg.exe", "ffprobe.exe": "ffprobe.exe"}
+    }
+   ],
+   "files": [
+    {"path": "ffmpeg.exe", "size": 82601472, "sha256": "df22d26a36bb2acb44ef52a35fa60fc7acbcaff015f064c4be2b28c8fbd96460"},
+    {"path": "ffprobe.exe", "size": 82460672, "sha256": "ae2d96bcd5e7955cc8de556a7350f3b8c5bfdbb49dd737bc5441bac5f1188a86"}
+   ]
+  },
+  {
+   "key": "whisper-medium",
+   "name": "Whisper medium model",
+   "version": "2023.11.23",
+   "summary": "Speech recognition model Subtitle Sync uses to time an existing subtitle (faster-whisper format).",
+   "summary_ar": "نموذج التعرف على الكلام اللي Subtitle Sync بيستخدمه لضبط توقيت ترجمة موجودة.",
+   "license": "MIT",
+   "homepage": "https://huggingface.co/Systran/faster-whisper-medium/tree/08e178d48790749d25932bbc082711ddcfdfbc4f",
+   "used_by": ["subtitle-sync"],
+   "sources": [
+    {"type": "file", "url": "https://huggingface.co/Systran/faster-whisper-medium/resolve/08e178d48790749d25932bbc082711ddcfdfbc4f/config.json", "to": "models/medium/config.json"},
+    {"type": "file", "url": "https://huggingface.co/Systran/faster-whisper-medium/resolve/08e178d48790749d25932bbc082711ddcfdfbc4f/model.bin", "to": "models/medium/model.bin"},
+    {"type": "file", "url": "https://huggingface.co/Systran/faster-whisper-medium/resolve/08e178d48790749d25932bbc082711ddcfdfbc4f/tokenizer.json", "to": "models/medium/tokenizer.json"},
+    {"type": "file", "url": "https://huggingface.co/Systran/faster-whisper-medium/resolve/08e178d48790749d25932bbc082711ddcfdfbc4f/vocabulary.txt", "to": "models/medium/vocabulary.txt"}
+   ],
+   "files": [
+    {"path": "models/medium/config.json", "size": 2257, "sha256": "3622a2ddc41ec0e0fd4e68c13c6830f03b90c38d89aaad184de02c8c642cf807"},
+    {"path": "models/medium/model.bin", "size": 1527906378, "sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae"},
+    {"path": "models/medium/tokenizer.json", "size": 2203239, "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"},
+    {"path": "models/medium/vocabulary.txt", "size": 459861, "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"}
+   ]
+  },
+  {
+   "key": "whisper-turbo",
+   "name": "Whisper large-v3-turbo model",
+   "version": "2026.02.22",
+   "summary": "Speech recognition model Subtitle Sync uses to write a new subtitle (faster-whisper format).",
+   "summary_ar": "نموذج التعرف على الكلام اللي Subtitle Sync بيستخدمه لكتابة ترجمة جديدة.",
+   "license": "MIT",
+   "homepage": "https://huggingface.co/deepdml/faster-whisper-large-v3-turbo-ct2/tree/4df90f75321148c3a29a9e2351b7ddf8f5b115a8",
+   "used_by": ["subtitle-sync"],
+   "sources": [
+    {"type": "file", "url": "https://huggingface.co/deepdml/faster-whisper-large-v3-turbo-ct2/resolve/4df90f75321148c3a29a9e2351b7ddf8f5b115a8/config.json", "to": "models/large-v3-turbo/config.json"},
+    {"type": "file", "url": "https://huggingface.co/deepdml/faster-whisper-large-v3-turbo-ct2/resolve/4df90f75321148c3a29a9e2351b7ddf8f5b115a8/model.bin", "to": "models/large-v3-turbo/model.bin"},
+    {"type": "file", "url": "https://huggingface.co/deepdml/faster-whisper-large-v3-turbo-ct2/resolve/4df90f75321148c3a29a9e2351b7ddf8f5b115a8/preprocessor_config.json", "to": "models/large-v3-turbo/preprocessor_config.json"},
+    {"type": "file", "url": "https://huggingface.co/deepdml/faster-whisper-large-v3-turbo-ct2/resolve/4df90f75321148c3a29a9e2351b7ddf8f5b115a8/tokenizer.json", "to": "models/large-v3-turbo/tokenizer.json"},
+    {"type": "file", "url": "https://huggingface.co/deepdml/faster-whisper-large-v3-turbo-ct2/resolve/4df90f75321148c3a29a9e2351b7ddf8f5b115a8/vocabulary.json", "to": "models/large-v3-turbo/vocabulary.json"}
+   ],
+   "files": [
+    {"path": "models/large-v3-turbo/config.json", "size": 2263, "sha256": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e"},
+    {"path": "models/large-v3-turbo/model.bin", "size": 1617884929, "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da"},
+    {"path": "models/large-v3-turbo/preprocessor_config.json", "size": 340, "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"},
+    {"path": "models/large-v3-turbo/tokenizer.json", "size": 2710337, "sha256": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd"},
+    {"path": "models/large-v3-turbo/vocabulary.json", "size": 1068114, "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"}
+   ]
+  },
+  {
+   "key": "syncnet",
+   "name": "SyncNet model + ONNX Runtime",
+   "version": "1.0.0",
+   "summary": "Lip-sync model Movie Audio Sync uses to measure how far the sound is from the picture, and the ONNX Runtime 1.20.1 that runs it.",
+   "summary_ar": "نموذج حركة الشفايف اللي Movie Audio Sync بيقيس بيه بُعد الصوت عن الصورة، ومعاه ONNX Runtime 1.20.1 اللي بيشغله.",
+   "license": "ONNX Runtime: MIT. SyncNet: our ONNX conversion of the Oxford VGG model (code MIT); kept private",
+   "homepage": "https://github.com/joonson/syncnet_python",
+   "used_by": ["movie-audio-sync"],
+   "sources": [
+    {
+     "type": "zip",
+     "url": "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.20.1/microsoft.ml.onnxruntime.1.20.1.nupkg",
+     "size": 108611147,
+     "take": {
+      "runtimes/win-x64/native/onnxruntime.dll": "onnxruntime.dll",
+      "runtimes/win-x64/native/onnxruntime_providers_shared.dll": "onnxruntime_providers_shared.dll"
+     }
+    },
+    {
+     "type": "zip",
+     "private": true,
+     "url": "https://github.com/Hany-Tools/components/releases/download/syncnet-v1.0.0/syncnet-1.0.0.zip",
+     "size": 50611140,
+     "sha256": "132f22eba0204b6b18bc8efddeed9a708088134d98e594909936cbcbd5551c2a",
+     "take": {
+      "syncnet_lip.onnx": "models/syncnet/syncnet_lip.onnx",
+      "syncnet_aud.onnx": "models/syncnet/syncnet_aud.onnx"
+     }
+    }
+   ],
+   "files": [
+    {"path": "onnxruntime.dll", "size": 11569696, "sha256": "4cb41e89b8bf30578e1dd95e9c40292d61974a4bfcd666409302c4f0c5aa8ce0"},
+    {"path": "onnxruntime_providers_shared.dll", "size": 22048, "sha256": "3b164f0019863266971843baca9551f015db7e502e2d9c4575f74c6a2bbbb78a"},
+    {"path": "models/syncnet/syncnet_lip.onnx", "size": 31863778, "sha256": "3c62b7f986d67b640938786d8e7b716e7561ef7bd5b3e8e3ebd2b344600df7d6"},
+    {"path": "models/syncnet/syncnet_aud.onnx", "size": 22654574, "sha256": "a6c823b5fc1c942d61213953213e3a7666ed89a917029dc3c9a8a617db95e627"}
+   ]
+  },
+  {
+   "key": "realesrgan",
+   "name": "Real-ESRGAN engine",
+   "version": "0.2.5.0",
+   "summary": "AI upscaling engine. Movie Enhancer downloads it by itself the first time it is needed (official release, checked by SHA-256), together with its face models.",
+   "summary_ar": "محرك التكبير بالذكاء الاصطناعي. Movie Enhancer بينزّله لوحده أول مرة يحتاجه (النسخة الرسمية، ومتأكد منها بـ SHA-256) هو ونماذج الوشوش.",
+   "license": "BSD-3-Clause",
+   "homepage": "https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0",
+   "used_by": ["movie-enhancer", "image-vectorizer"],
+   "managed_by": "movie-enhancer",
+   "sources": [],
+   "files": []
+  }
+ ]
+}

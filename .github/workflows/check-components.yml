@@ -1,0 +1,35 @@
+# Downloads every component from its official source and checks every file against components.json,
+# so we notice when a link stops working or a file changes. Runs when components.json changes,
+# every Monday, and by hand (Actions > Check components > Run workflow).
+name: Check components
+
+on:
+  push:
+    branches: [main]
+    paths: [components.json, tools/check_components.py, .github/workflows/check-components.yml]
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these components (comma-separated keys, empty = all)"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every component
+        env:
+          # optional: a token that can read the private Hany-Tools/components repo; without it the
+          # private SyncNet files are reported as skipped
+          GH_TOKEN: ${{ secrets.COMPONENTS_TOKEN }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then python3 tools/check_components.py components.json --only "$ONLY"
+          else python3 tools/check_components.py components.json; fi

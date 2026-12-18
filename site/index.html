@@ -59,6 +59,14 @@ details ul{margin:6px 0 0;padding-inline-start:20px}
 .pre{font-size:14px;color:var(--soft)}
 .pre a{color:var(--gold)}
 .state{padding:40px 0;color:var(--soft);font-size:17px}
+.comps{margin-top:44px;border-top:1px solid var(--line);padding-top:24px}
+.comps h2{font-size:26px;margin:0 0 6px}
+.comps .lede{margin-bottom:18px}
+#comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.comp{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.comp h3{font-size:18px;margin:0}
+.comp p{margin:0;font-size:15px}
+.comp .src{font-size:14px;color:var(--gold)}
 
 .how{margin-top:44px;border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px}
 .how h3{margin:0 0 6px;font-size:18px}
@@ -81,6 +89,12 @@ footer{color:var(--soft);font-size:13px;margin-top:36px}
  </div>
 
  <div id="list" aria-live="polite"><p class="state" data-en="Loading the list…" data-ar="بيحمّل القايمة…">Loading the list…</p></div>
+
+ <section class="comps" id="comps-sec" hidden>
+  <h2 data-en="Components" data-ar="المكونات">Components</h2>
+  <p class="lede" data-en="Large files some programs need. Hany Tools Launcher downloads them from their official source and checks every file; they are not stored here." data-ar="ملفات كبيرة بعض البرامج محتاجاها. Hany Tools Launcher بينزّلها من مصدرها الرسمي وبيتأكد من كل ملف؛ مش متخزّنة هنا.">Large files some programs need. Hany Tools Launcher downloads them from their official source and checks every file; they are not stored here.</p>
+  <div id="comps"></div>
+ </section>
 
  <section class="how">
   <div><h3 data-en="Installing" data-ar="التسطيب">Installing</h3>
@@ -120,10 +134,29 @@ footer{color:var(--soft);font-size:13px;margin-top:36px}
   };
   const NEEDS = {ffmpeg: 'ffmpeg', syncnet: 'SyncNet model + ONNX Runtime', realesrgan: 'Real-ESRGAN engine', 'whisper-medium': 'Whisper medium model', 'whisper-turbo': 'Whisper large-v3-turbo model'};
 
+  const compName = k => ((data && data.components || []).find(c => c.key === k) || {}).name || NEEDS[k] || k;
+  const progName = k => ((data && data.programs || []).find(p => p.key === k) || {}).name || k;
+
+  function comp(c) {
+    const sum = lang === 'ar' && c.summary_ar ? c.summary_ar : c.summary;
+    const how = c.managed_by
+      ? `<p class="meta">${T('Downloaded by', 'بينزّله')} <span class="ltr">${esc(progName(c.managed_by))}</span> ${T('itself', 'لوحده')}</p>`
+      : `<p class="meta">${T('Installed by Hany Tools Launcher', 'بيسطّبه Hany Tools Launcher')}</p>`;
+    return `<article class="comp">
+      <h3>${esc(c.name)}</h3>
+      <div class="meta"><span class="ltr">${T('Version', 'نسخة')} ${esc(c.version)}</span>${c.size ? ` · <span class="ltr">${esc(size(c.size))}</span>` : ''}</div>
+      <p>${esc(sum)}</p>
+      <p class="meta">${T('Used by', 'بيستخدمه')} <span class="ltr">${esc((c.used_by || []).map(progName).join(', '))}</span></p>
+      ${how}
+      <p class="meta">${T('License', 'الرخصة')}: <span class="ltr">${esc(c.license)}</span></p>
+      <a class="src" href="${esc(c.homepage)}">${T('Official source', 'المصدر الرسمي')}</a>
+    </article>`;
+  }
+
   function card(p) {
     const v = p.latest || p.preview;
     const sum = lang === 'ar' && p.summary_ar ? p.summary_ar : p.summary;
-    const needs = (p.requires || []).map(r => NEEDS[r] || r).join(', ');
+    const needs = (p.requires || []).filter(r => !(data.components || []).some(c => c.key === r && c.managed_by && c.managed_by === p.key)).map(compName).join(', ');
     const pre = p.latest && p.preview ? `<p class="pre">${T('Preview available:', 'فيه نسخة تجريبية:')} <a class="ltr" href="${esc(p.preview.zip.url)}">${esc(p.preview.version)}</a></p>` : '';
     return `<article class="card">
       <h2>${esc(p.name)}</h2>
@@ -148,6 +181,9 @@ footer{color:var(--soft);font-size:13px;margin-top:36px}
     if (!data) return;
     const progs = (data.programs || []).filter(p => p.latest || p.preview);
     list.innerHTML = progs.length ? progs.map(card).join('') : `<p class="state">${T('No programs have been released yet.', 'لسه مفيش برامج نزلت.')}</p>`;
+    const comps = data.components || [];
+    document.getElementById('comps-sec').hidden = !comps.length;
+    document.getElementById('comps').innerHTML = comps.map(comp).join('');
     document.getElementById('gen').textContent = date(data.generated);
   }
 
