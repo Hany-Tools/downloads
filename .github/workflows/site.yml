@@ -1,0 +1,44 @@
+# Rebuilds index.json and the download page whenever a release is added, changed or removed,
+# and publishes both with GitHub Pages: https://hany-tools.github.io/downloads/
+name: Site and index
+
+on:
+  release:
+    types: [published, edited, deleted, unpublished, prereleased, released]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: index.json from the releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/make_index.py _site
+      - name: Page
+        run: cp -r site/. _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

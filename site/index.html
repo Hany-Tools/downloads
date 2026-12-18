@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hany Tools downloads</title>
+<meta name="claude:search" content="Download page for the Hany Tools Windows programs. Each program shows its latest version, release date, what is new and a download button, in English or Arabic. Dark or light gold-ribbon look with a large logo band on top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16181b;--card:#1f2226;--ink:#eceae6;--soft:#a5a39e;--line:#2f3237;--gold:#C79A40;--goldHi:#F2D488;--btn:#16181b}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f5f3;--card:#ffffff;--ink:#1c1e21;--soft:#5c5a56;--line:#e2dfd9;--gold:#B88A2E;--goldHi:#E3C068;--btn:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+code{font-family:Consolas,ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+
+/* logo band: design "E · Gold ribbons" (same as the programs) */
+.brand{--bh:140px;--L:116px;--LW:292px;--top:12px;--barTop:98px;--barW:39px;--barLeft:74px;--gap:170px;
+  --rc:url('band/ribbon-dark-center.jpg');--rl:url('band/ribbon-dark-left.jpg');--rr:url('band/ribbon-dark-right.jpg');
+  --logo:url('band/logo-white.png');--emb:.8;--bline:#333333;--drop:rgba(0,0,0,.45);
+  position:relative;height:var(--bh);background:#1C1E21 var(--rc) 0 0/100% 100% no-repeat;border-bottom:1px solid var(--bline)}
+:root[data-theme=light] .brand{--rc:url('band/ribbon-light-center.jpg');--rl:url('band/ribbon-light-left.jpg');--rr:url('band/ribbon-light-right.jpg');
+  --logo:url('band/logo-black.png');--emb:.12;--bline:#E2DFD9;--drop:rgba(0,0,0,.07);background-color:#F6F5F3}
+.brand .rib{position:absolute;top:0;height:100%;background:0 0/100% 100% no-repeat}
+.brand .rib.l{left:0;width:min(31.3%,calc(50% - var(--gap)));background-image:var(--rl)}
+.brand .rib.r{right:0;width:min(30.9%,calc(50% - var(--gap)));background-image:var(--rr)}
+.brand .emb,.brand .logo{position:absolute;left:calc(50% - var(--LW) / 2);top:var(--top);width:var(--LW);height:var(--L);background:url('band/logo-black.png') 0 0/100% 100% no-repeat}
+.brand .emb{top:calc(var(--top) + 1px);opacity:var(--emb)}
+.brand .logo{background-image:var(--logo)}
+.brand .gold{position:absolute;top:var(--barTop);left:calc(50% + var(--barLeft));width:var(--barW);height:2px;background:linear-gradient(90deg,var(--gold),var(--goldHi),var(--gold))}
+.brand::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:6px;background:linear-gradient(180deg,var(--drop),rgba(0,0,0,0));pointer-events:none}
+@media (max-width:520px){.brand{--bh:88px;--L:68px;--LW:171px;--top:10px;--barTop:61px;--barW:23px;--barLeft:44px;--gap:109.5px}}
+
+main{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 56px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
+h1{font-weight:800;font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 8px}
+.lede{margin:0;color:var(--soft);max-width:62ch}
+.lang{font:600 16px Cairo,sans-serif;min-height:44px;padding:0 22px;border-radius:999px;border:1.5px solid var(--gold);background:transparent;color:var(--ink);cursor:pointer}
+.lang:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--goldHi);outline-offset:2px}
+
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:22px;line-height:1.15;margin:0}
+.meta{color:var(--soft);font-size:14px}
+.sum{margin:0}
+.needs{font-size:14px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:auto;padding-top:6px}
+.dl{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;font-weight:800;text-decoration:none;
+  color:#1c1e21;background:linear-gradient(180deg,var(--goldHi),var(--gold));box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 2px 8px rgba(0,0,0,.18)}
+.dl:hover{filter:brightness(1.06)}
+.all{font-size:14px;color:var(--soft)}
+details{border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details ul{margin:6px 0 0;padding-inline-start:20px}
+.pre{font-size:14px;color:var(--soft)}
+.pre a{color:var(--gold)}
+.state{padding:40px 0;color:var(--soft);font-size:17px}
+
+.how{margin-top:44px;border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px}
+.how h3{margin:0 0 6px;font-size:18px}
+.how p{margin:0;color:var(--soft);font-size:15px}
+footer{color:var(--soft);font-size:13px;margin-top:36px}
+[dir=rtl] .ltr{direction:ltr;unicode-bidi:isolate}
+</style>
+</head>
+<body>
+
+<header class="brand"><div class="rib l"></div><div class="rib r"></div><div class="emb"></div><div class="logo" role="img" aria-label="Hany Naguib Designs" title="Hany Naguib Designs"></div><div class="gold"></div></header>
+
+<main>
+ <div class="top">
+  <div>
+   <h1 data-en="Downloads" data-ar="التحميلات">Downloads</h1>
+   <p class="lede" data-en="The latest version of every program. Once a program is installed, Hany Tools Launcher keeps it up to date by itself." data-ar="آخر نسخة من كل برنامج. بعد ما تنزّل البرنامج، Hany Tools Launcher بيحدّثه لوحده.">The latest version of every program. Once a program is installed, Hany Tools Launcher keeps it up to date by itself.</p>
+  </div>
+  <button class="lang" id="lang" type="button">عربي</button>
+ </div>
+
+ <div id="list" aria-live="polite"><p class="state" data-en="Loading the list…" data-ar="بيحمّل القايمة…">Loading the list…</p></div>
+
+ <section class="how">
+  <div><h3 data-en="Installing" data-ar="التسطيب">Installing</h3>
+   <p data-en="Download the zip, unzip it into its own folder and run the program from there." data-ar="نزّل الـ zip، فكّه في فولدر لوحده، وشغّل البرنامج من هناك.">Download the zip, unzip it into its own folder and run the program from there.</p></div>
+  <div><h3 data-en="“Windows protected your PC”" data-ar="«Windows protected your PC»">“Windows protected your PC”</h3>
+   <p data-en="Windows may show this the first time, because the programs are not signed. Click More info, then Run anyway." data-ar="ممكن Windows يطلّعها أول مرة لأن البرامج مش موقّعة. دوس More info وبعدين Run anyway.">Windows may show this the first time, because the programs are not signed. Click More info, then Run anyway.</p></div>
+  <div><h3 data-en="Checking a download" data-ar="التأكد من التحميل">Checking a download</h3>
+   <p data-en="Each version lists its SHA-256 checksum on its release page, so you can confirm the file arrived intact." data-ar="كل نسخة مكتوب لها الـ SHA-256 في صفحتها، عشان تتأكد إن الملف وصل سليم.">Each version lists its SHA-256 checksum on its release page, so you can confirm the file arrived intact.</p></div>
+ </section>
+ <footer><span data-en="Hany Naguib Designs · list updated" data-ar="Hany Naguib Designs · القايمة اتحدّثت">Hany Naguib Designs · list updated</span> <span class="ltr" id="gen"></span></footer>
+</main>
+
+<script>
+{
+  const root = document.documentElement;
+  const mq = matchMedia('(prefers-color-scheme: light)');
+  const theme = () => root.dataset.theme = mq.matches ? 'light' : 'dark';
+  theme(); mq.addEventListener('change', theme);
+
+  let lang = 'en';
+  try { lang = localStorage.getItem('lang') || (navigator.language || '').startsWith('ar') && 'ar' || 'en'; } catch (e) {}
+  let data = null, failed = false;
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const T = (en, ar) => lang === 'ar' ? ar : en;
+  const size = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  const date = s => s ? new Date(s).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', {day:'numeric', month:'long', year:'numeric'}) : '';
+  // release notes: "- " lines become a list, `x` becomes code; everything else is plain text
+  const notes = md => {
+    const items = [], text = [];
+    for (const l of String(md || '').split(/\r?\n/)) {
+      const t = esc(l.trim()).replace(/`([^`]+)`/g, '<code>$1</code>');
+      if (!t) continue;
+      if (/^[-*]\s/.test(l.trim())) items.push('<li>' + t.replace(/^[-*]\s+/, '') + '</li>'); else text.push('<p>' + t + '</p>');
+    }
+    return text.join('') + (items.length ? '<ul>' + items.join('') + '</ul>' : '');
+  };
+  const NEEDS = {ffmpeg: 'ffmpeg'};
+
+  function card(p) {
+    const v = p.latest || p.preview;
+    const sum = lang === 'ar' && p.summary_ar ? p.summary_ar : p.summary;
+    const needs = (p.requires || []).map(r => NEEDS[r] || r).join(', ');
+    const pre = p.latest && p.preview ? `<p class="pre">${T('Preview available:', 'فيه نسخة تجريبية:')} <a class="ltr" href="${esc(p.preview.zip.url)}">${esc(p.preview.version)}</a></p>` : '';
+    return `<article class="card">
+      <h2>${esc(p.name)}</h2>
+      <div class="meta"><span class="ltr">${T('Version', 'نسخة')} ${esc(v.version)}</span>${v.prerelease ? ' · ' + T('preview', 'تجريبية') : ''} · ${esc(date(v.published))} · <span class="ltr">${esc(size(v.zip.size))}</span></div>
+      <p class="sum">${esc(sum)}</p>
+      ${needs ? `<div class="needs">${T('Needs', 'محتاج')} <span class="ltr">${esc(needs)}</span></div>` : ''}
+      ${pre}
+      <details><summary>${T('What’s new in', 'الجديد في')} <span class="ltr">${esc(v.version)}</span></summary>${notes(v.notes)}</details>
+      <div class="row">
+        <a class="dl" href="${esc(v.zip.url)}">${T('Download', 'تحميل')}</a>
+        <a class="all" href="https://github.com/${esc(data.repo)}/releases?q=${encodeURIComponent(p.key)}&expanded=true">${T('All versions', 'كل النسخ')}</a>
+      </div>
+    </article>`;
+  }
+
+  function render() {
+    root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-en]').forEach(e => e.textContent = e.dataset[lang]);
+    document.getElementById('lang').textContent = lang === 'ar' ? 'English' : 'عربي';
+    const list = document.getElementById('list');
+    if (failed) { list.innerHTML = `<p class="state">${T('The list could not be loaded. Try again in a minute.', 'القايمة محمّلتش. جرّب تاني كمان دقيقة.')}</p>`; return; }
+    if (!data) return;
+    const progs = (data.programs || []).filter(p => p.latest || p.preview);
+    list.innerHTML = progs.length ? progs.map(card).join('') : `<p class="state">${T('No programs have been released yet.', 'لسه مفيش برامج نزلت.')}</p>`;
+    document.getElementById('gen').textContent = date(data.generated);
+  }
+
+  document.getElementById('lang').addEventListener('click', () => {
+    lang = lang === 'ar' ? 'en' : 'ar';
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+    render();
+  });
+
+  render();
+  fetch('index.json', {cache: 'no-cache'})
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => { data = j; render(); })
+    .catch(() => { failed = true; render(); });
+}
+</script>
+</body>
+</html>
