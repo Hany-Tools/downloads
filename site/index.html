@@ -118,7 +118,7 @@ footer{color:var(--soft);font-size:13px;margin-top:36px}
     }
     return text.join('') + (items.length ? '<ul>' + items.join('') + '</ul>' : '');
   };
-  const NEEDS = {ffmpeg: 'ffmpeg'};
+  const NEEDS = {ffmpeg: 'ffmpeg', syncnet: 'SyncNet model + ONNX Runtime', realesrgan: 'Real-ESRGAN engine', 'whisper-medium': 'Whisper medium model', 'whisper-turbo': 'Whisper large-v3-turbo model'};
 
   function card(p) {
     const v = p.latest || p.preview;
