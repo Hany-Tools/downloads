@@ -1,0 +1,64 @@
+{
+ "schema": 1,
+ "generated": "2026-12-18T15:17:03Z",
+ "repo": "Hany-Tools/downloads",
+ "programs": [
+  {
+   "versions": [
+    {
+     "version": "1.0.1",
+     "prerelease": false,
+     "tag": "movie-editor-v1.0.1",
+     "published": "2026-12-18T15:08:11Z",
+     "notes": "- The download no longer contains a `MovieEditor.ini` settings file left by the build machine's start-up check, so it can never replace your own settings.",
+     "page": "https://github.com/Hany-Tools/downloads/releases/tag/movie-editor-v1.0.1",
+     "zip": {
+      "name": "movie-editor-1.0.1-win.zip",
+      "url": "https://github.com/Hany-Tools/downloads/releases/download/movie-editor-v1.0.1/movie-editor-1.0.1-win.zip",
+      "sha256": "2b1e693ada972dba29f2ba01ba2d2d7e0b60da67bb109b83d0bc03f0758fa494",
+      "size": 364475
+     }
+    },
+    {
+     "version": "1.0.0",
+     "prerelease": false,
+     "tag": "movie-editor-v1.0.0",
+     "published": "2026-12-18T15:04:13Z",
+     "notes": "- First release from its own repository. The program is the same as the last version delivered through Hany Tools.\n- The exe now carries its version number (Properties › Details).\n- Needs ffmpeg: it finds `ffmpeg.exe` next to itself or in the folder of another Hany Tools movie program.",
+     "page": "https://github.com/Hany-Tools/downloads/releases/tag/movie-editor-v1.0.0",
+     "zip": {
+      "name": "movie-editor-1.0.0-win.zip",
+      "url": "https://github.com/Hany-Tools/downloads/releases/download/movie-editor-v1.0.0/movie-editor-1.0.0-win.zip",
+      "sha256": "5be437d8ebc6ce6b5cdd5839c8e79f0f2bbcf2e5d72eafc90b196292c4e1470b",
+      "size": 364585
+     }
+    }
+   ],
+   "kind": "program",
+   "key": "movie-editor",
+   "name": "Movie Editor",
+   "summary": "Trim, crop, resize or add black bars, make the sound louder or mute it, save the audio as MP3 or the subtitle as SRT, and convert movies to another format.",
+   "summary_ar": "يقص ويعمل كروب ويغيّر المقاس أو يحط شريط أسود، يعلّي الصوت أو يكتمه، يطلّع الصوت MP3 أو الترجمة SRT، ويحوّل الفيلم لصيغة تانية.",
+   "exe": "Movie Editor.exe",
+   "requires": [
+    "ffmpeg"
+   ],
+   "latest": {
+    "version": "1.0.1",
+    "prerelease": false,
+    "tag": "movie-editor-v1.0.1",
+    "published": "2026-12-18T15:08:11Z",
+    "notes": "- The download no longer contains a `MovieEditor.ini` settings file left by the build machine's start-up check, so it can never replace your own settings.",
+    "page": "https://github.com/Hany-Tools/downloads/releases/tag/movie-editor-v1.0.1",
+    "zip": {
+     "name": "movie-editor-1.0.1-win.zip",
+     "url": "https://github.com/Hany-Tools/downloads/releases/download/movie-editor-v1.0.1/movie-editor-1.0.1-win.zip",
+     "sha256": "2b1e693ada972dba29f2ba01ba2d2d7e0b60da67bb109b83d0bc03f0758fa494",
+     "size": 364475
+    }
+   },
+   "preview": null
+  }
+ ],
+ "components": []
+}
