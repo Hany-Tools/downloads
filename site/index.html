@@ -144,7 +144,7 @@ footer{color:var(--soft);font-size:13px;margin-top:36px}
       : `<p class="meta">${T('Installed by Hany Tools Launcher', 'بيسطّبه Hany Tools Launcher')}</p>`;
     return `<article class="comp">
       <h3>${esc(c.name)}</h3>
-      <div class="meta"><span class="ltr">${T('Version', 'نسخة')} ${esc(c.version)}</span>${c.size ? ` · <span class="ltr">${esc(size(c.size))}</span>` : ''}</div>
+      <div class="meta">${T('Version', 'نسخة')} <bdi dir="ltr">${esc(c.version)}</bdi>${c.size ? ` · <span class="ltr">${esc(size(c.size))}</span>` : ''}</div>
       <p>${esc(sum)}</p>
       <p class="meta">${T('Used by', 'بيستخدمه')} <span class="ltr">${esc((c.used_by || []).map(progName).join(', '))}</span></p>
       ${how}
@@ -160,7 +160,7 @@ footer{color:var(--soft);font-size:13px;margin-top:36px}
     const pre = p.latest && p.preview ? `<p class="pre">${T('Preview available:', 'فيه نسخة تجريبية:')} <a class="ltr" href="${esc(p.preview.zip.url)}">${esc(p.preview.version)}</a></p>` : '';
     return `<article class="card">
       <h2>${esc(p.name)}</h2>
-      <div class="meta"><span class="ltr">${T('Version', 'نسخة')} ${esc(v.version)}</span>${v.prerelease ? ' · ' + T('preview', 'تجريبية') : ''} · ${esc(date(v.published))} · <span class="ltr">${esc(size(v.zip.size))}</span></div>
+      <div class="meta">${T('Version', 'نسخة')} <bdi dir="ltr">${esc(v.version)}</bdi>${v.prerelease ? ' · ' + T('preview', 'تجريبية') : ''} · ${esc(date(v.published))} · <span class="ltr">${esc(size(v.zip.size))}</span></div>
       <p class="sum">${esc(sum)}</p>
       ${needs ? `<div class="needs">${T('Needs', 'محتاج')} <span class="ltr">${esc(needs)}</span></div>` : ''}
       ${pre}
