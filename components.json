@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "about": "Components = large files some programs need that are not part of any program's own release. We do not rehost what has an official download: every source below is the original publisher's file, pinned to one exact version, and every file it yields is pinned by size and SHA-256. 'to' / 'take' paths are where the programs look for the file today, relative to the program's folder. A source marked private needs a GitHub token that can read Hany-Tools/components. tools/check_components.py downloads every source and checks it; tools/make_index.py copies this list into index.json.",
+ "about": "Components = large files some programs need that are not part of any program's own release. We do not rehost what has an official download: every source below is the original publisher's file, pinned to one exact version, and every file it yields is pinned by size and SHA-256. 'to' / 'take' paths are where the programs look for the file today, relative to the program's folder. Files with no official download anywhere else (SyncNet) are a release of this repo tagged component-<key>-v<version>. tools/check_components.py downloads every source and checks it; tools/make_index.py copies this list into index.json.",
  "components": [
   {
    "key": "ffmpeg",
@@ -77,7 +77,7 @@
    "version": "1.0.0",
    "summary": "Lip-sync model Movie Audio Sync uses to measure how far the sound is from the picture, and the ONNX Runtime 1.20.1 that runs it.",
    "summary_ar": "نموذج حركة الشفايف اللي Movie Audio Sync بيقيس بيه بُعد الصوت عن الصورة، ومعاه ONNX Runtime 1.20.1 اللي بيشغله.",
-   "license": "ONNX Runtime: MIT. SyncNet: our ONNX conversion of the Oxford VGG model (code MIT); kept private",
+   "license": "ONNX Runtime: MIT. SyncNet: our ONNX conversion of the Oxford VGG model (syncnet_python, MIT)",
    "homepage": "https://github.com/joonson/syncnet_python",
    "used_by": ["movie-audio-sync"],
    "sources": [
@@ -92,8 +92,7 @@
     },
     {
      "type": "zip",
-     "private": true,
-     "url": "https://github.com/Hany-Tools/components/releases/download/syncnet-v1.0.0/syncnet-1.0.0.zip",
+     "url": "https://github.com/Hany-Tools/downloads/releases/download/component-syncnet-v1.0.0/syncnet-1.0.0.zip",
      "size": 50611140,
      "sha256": "132f22eba0204b6b18bc8efddeed9a708088134d98e594909936cbcbd5551c2a",
      "take": {

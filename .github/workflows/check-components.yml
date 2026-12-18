@@ -26,9 +26,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check every component
         env:
-          # optional: a token that can read the private Hany-Tools/components repo; without it the
-          # private SyncNet files are reported as skipped
-          GH_TOKEN: ${{ secrets.COMPONENTS_TOKEN }}
           ONLY: ${{ inputs.only }}
         run: |
           if [ -n "$ONLY" ]; then python3 tools/check_components.py components.json --only "$ONLY"
