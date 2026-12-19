@@ -112,14 +112,43 @@
    "key": "realesrgan",
    "name": "Real-ESRGAN engine",
    "version": "0.2.5.0",
-   "summary": "AI upscaling engine. Movie Enhancer downloads it by itself the first time it is needed (official release, checked by SHA-256), together with its face models.",
-   "summary_ar": "محرك التكبير بالذكاء الاصطناعي. Movie Enhancer بينزّله لوحده أول مرة يحتاجه (النسخة الرسمية، ومتأكد منها بـ SHA-256) هو ونماذج الوشوش.",
+   "summary": "AI upscaling engine of Movie Enhancer and Image Vectorizer (official release).",
+   "summary_ar": "محرك التكبير بالذكاء الاصطناعي بتاع Movie Enhancer وImage Vectorizer (النسخة الرسمية).",
    "license": "BSD-3-Clause",
    "homepage": "https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0",
    "used_by": ["movie-enhancer", "image-vectorizer"],
-   "managed_by": "movie-enhancer",
-   "sources": [],
-   "files": []
+   "sources": [
+    {
+     "type": "zip",
+     "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip",
+     "size": 45474481,
+     "sha256": "abc02804e17982a3be33675e4d471e91ea374e65b70167abc09e31acb412802d",
+     "take": {
+      "realesrgan-ncnn-vulkan.exe": "realesrgan/realesrgan-ncnn-vulkan.exe",
+      "vcomp140.dll": "realesrgan/vcomp140.dll",
+      "models/realesr-animevideov3-x2.bin": "realesrgan/models/realesr-animevideov3-x2.bin",
+      "models/realesr-animevideov3-x2.param": "realesrgan/models/realesr-animevideov3-x2.param",
+      "models/realesr-animevideov3-x3.bin": "realesrgan/models/realesr-animevideov3-x3.bin",
+      "models/realesr-animevideov3-x3.param": "realesrgan/models/realesr-animevideov3-x3.param",
+      "models/realesr-animevideov3-x4.bin": "realesrgan/models/realesr-animevideov3-x4.bin",
+      "models/realesr-animevideov3-x4.param": "realesrgan/models/realesr-animevideov3-x4.param",
+      "models/realesrgan-x4plus.bin": "realesrgan/models/realesrgan-x4plus.bin",
+      "models/realesrgan-x4plus.param": "realesrgan/models/realesrgan-x4plus.param"
+     }
+    }
+   ],
+   "files": [
+    {"path": "realesrgan/realesrgan-ncnn-vulkan.exe", "size": 6161408, "sha256": "07e49f7cbb4ede01ae4dd4c399d3a7e5846e3d2085c3128eff881e55cb7b1a0c"},
+    {"path": "realesrgan/vcomp140.dll", "size": 182704, "sha256": "8f72ef2e483465444b2059fc6744d6cb22cd8d8a27f6fa56befd2a42dcd0f78b"},
+    {"path": "realesrgan/models/realesr-animevideov3-x2.bin", "size": 1247368, "sha256": "548a36f9c3f4ab8da56cd3b13badf23968bee207b396dad14d04b830e5f2ab2d"},
+    {"path": "realesrgan/models/realesr-animevideov3-x2.param", "size": 3173, "sha256": "b88ff4f00ebf019a7fdac17fdd45a7fd3665d37509efc5baf2e4da2e24420a04"},
+    {"path": "realesrgan/models/realesr-animevideov3-x3.bin", "size": 1247368, "sha256": "548a36f9c3f4ab8da56cd3b13badf23968bee207b396dad14d04b830e5f2ab2d"},
+    {"path": "realesrgan/models/realesr-animevideov3-x3.param", "size": 3173, "sha256": "d1a5755008791d09b57e3425fc9dd0bd26b00fdf79c606210bc0e693f8230881"},
+    {"path": "realesrgan/models/realesr-animevideov3-x4.bin", "size": 1247368, "sha256": "548a36f9c3f4ab8da56cd3b13badf23968bee207b396dad14d04b830e5f2ab2d"},
+    {"path": "realesrgan/models/realesr-animevideov3-x4.param", "size": 3077, "sha256": "850a248e7c14c27e5bd8cf7265113a9441036a7db63963bb8aa5169d788a435e"},
+    {"path": "realesrgan/models/realesrgan-x4plus.bin", "size": 33424520, "sha256": "713ee713b0353afaa27976f0563a64a5043bd70b9bd8936c2e26e25ebcdbcddf"},
+    {"path": "realesrgan/models/realesrgan-x4plus.param", "size": 116029, "sha256": "35330ececcea33b6c397a72548e788d5d53becee4734c50b7fada36e89f10a86"}
+   ]
   }
  ]
 }
