@@ -207,6 +207,38 @@
     {"path": "models/hany/my-style.json", "size": 81, "sha256": "252d1d340b2cd64121e3d1d36bcd83689559e58a4d1d89b4488f3eddb7103d47"},
     {"path": "models/hany/models.json", "size": 116, "sha256": "e7a5d0facfa19ea5cd6ab0261f8a7420b2b5d462fdea08c8636a6ac198006605"}
    ]
+  },
+  {
+   "key": "egyptian-model",
+   "name": "Egyptian subtitle model",
+   "version": "1.0.0",
+   "summary": "Subtitle Sync's own model that translates subtitles into spoken Egyptian Arabic, on the PC itself with no internet.",
+   "summary_ar": "موديل Subtitle Sync اللي بيترجم الترجمات للهجة المصرية، على الجهاز نفسه من غير نت.",
+   "license": "Apache-2.0 (trained from Qwen/Qwen3-1.7B)",
+   "homepage": "https://github.com/Hany-Tools/downloads/releases/tag/component-egyptian-model-v1.0.0",
+   "used_by": ["subtitle-sync"],
+   "sources": [
+    {
+     "type": "zip",
+     "url": "https://github.com/Hany-Tools/downloads/releases/download/component-egyptian-model-v1.0.0/egyptian-model-1.0.0.zip",
+     "size": 1726589557,
+     "sha256": "f4d3dc8c957bdb352afb7d51e2f3bf4fbc8cd19ed5fe9fa73f6596df564ece61",
+     "take": {
+      "model.bin": "models/egyptian/model.bin",
+      "config.json": "models/egyptian/config.json",
+      "tokenizer.json": "models/egyptian/tokenizer.json",
+      "vocabulary.json": "models/egyptian/vocabulary.json",
+      "info.json": "models/egyptian/info.json"
+     }
+    }
+   ],
+   "files": [
+    {"path": "models/egyptian/model.bin", "size": 1723631567, "sha256": "f1d309f3585d2f917acc0a3645ac115255ef64b8b8490c6e36978ae8d71071e1"},
+    {"path": "models/egyptian/config.json", "size": 147, "sha256": "3361b85af004d8990d67a351aded9c60c3ef30bcd386a809b0c1dd80f93198ef"},
+    {"path": "models/egyptian/tokenizer.json", "size": 11422650, "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"},
+    {"path": "models/egyptian/vocabulary.json", "size": 3861154, "sha256": "bc2e9b64c2cacad6982f9fe1a13f947e145889d19119ad0ccd3f72e809cedd10"},
+    {"path": "models/egyptian/info.json", "size": 164, "sha256": "2998c5dcaaeef896a3aeabc632ba6e1e02af13598c1b31992a3f28d0a3366eca"}
+   ]
   }
  ]
 }
