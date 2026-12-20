@@ -132,7 +132,7 @@ footer{color:var(--soft);font-size:13px;margin-top:36px}
     }
     return text.join('') + (items.length ? '<ul>' + items.join('') + '</ul>' : '');
   };
-  const NEEDS = {ffmpeg: 'ffmpeg', syncnet: 'SyncNet model + ONNX Runtime', realesrgan: 'Real-ESRGAN engine', 'whisper-medium': 'Whisper medium model', 'whisper-turbo': 'Whisper large-v3-turbo model'};
+  const NEEDS = {ffmpeg: 'ffmpeg', syncnet: 'SyncNet model + ONNX Runtime', realesrgan: 'Real-ESRGAN engine', 'whisper-medium': 'Whisper medium model', 'whisper-turbo': 'Whisper large-v3-turbo model', 'egyptian-model': 'Egyptian subtitle model'};
 
   const compName = k => ((data && data.components || []).find(c => c.key === k) || {}).name || NEEDS[k] || k;
   const progName = k => ((data && data.programs || []).find(p => p.key === k) || {}).name || k;
