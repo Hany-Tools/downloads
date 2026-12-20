@@ -177,6 +177,36 @@
     {"path": "models/hany/my-model-sharp.bin", "size": 1247368, "sha256": "41e84835cea0f0383d6093a2c679831eb399a7feb37ef47e4c947ef4245be99a"},
     {"path": "models/hany/models.json", "size": 118, "sha256": "b9317d69ea8b01730809960927f475d854c20b1ca3bd654882efc27994366317"}
    ]
+  },
+  {
+   "key": "vector-model",
+   "name": "Trained vector model",
+   "version": "1.0.0",
+   "summary": "Image Vectorizer's clean-up model and drawing style, trained on real pictures and their hand-drawn vectors.",
+   "summary_ar": "موديل التنضيف وأسلوب الرسم بتوع Image Vectorizer، متدرّبين على صور حقيقية والفيكتور المرسوم بإيد ليها.",
+   "license": "BSD-3-Clause (trained from Real-ESRGAN's realesr-animevideov3)",
+   "homepage": "https://github.com/Hany-Tools/downloads/releases/tag/component-vector-model-v1.0.0",
+   "used_by": ["image-vectorizer"],
+   "sources": [
+    {
+     "type": "zip",
+     "url": "https://github.com/Hany-Tools/downloads/releases/download/component-vector-model-v1.0.0/vector-model-1.0.0.zip",
+     "size": 1169416,
+     "sha256": "6a24cb5e3a05c2edc75a2723cc1cd38c9bf05541ba7464f58cd8aaf4a7f9471e",
+     "take": {
+      "my-vector-x4.bin": "models/hany/my-vector-x4.bin",
+      "my-vector-x4.param": "models/hany/my-vector-x4.param",
+      "my-style.json": "models/hany/my-style.json",
+      "models.json": "models/hany/models.json"
+     }
+    }
+   ],
+   "files": [
+    {"path": "models/hany/my-vector-x4.bin", "size": 1247368, "sha256": "b4be412dd7b36e882de73c93c753b2338c930a0282595ec1c1f645ab96266238"},
+    {"path": "models/hany/my-vector-x4.param", "size": 3077, "sha256": "850a248e7c14c27e5bd8cf7265113a9441036a7db63963bb8aa5169d788a435e"},
+    {"path": "models/hany/my-style.json", "size": 81, "sha256": "252d1d340b2cd64121e3d1d36bcd83689559e58a4d1d89b4488f3eddb7103d47"},
+    {"path": "models/hany/models.json", "size": 116, "sha256": "e7a5d0facfa19ea5cd6ab0261f8a7420b2b5d462fdea08c8636a6ac198006605"}
+   ]
   }
  ]
 }
