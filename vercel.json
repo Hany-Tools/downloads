@@ -2,6 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "cleanUrls": true,
+  "outputDirectory": ".",
+  "regions": ["fra1"],
   "headers": [
     {
       "source": "/index.json",
