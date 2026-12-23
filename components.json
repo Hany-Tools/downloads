@@ -239,6 +239,22 @@
     {"path": "models/egyptian/vocabulary.json", "size": 3861154, "sha256": "bc2e9b64c2cacad6982f9fe1a13f947e145889d19119ad0ccd3f72e809cedd10"},
     {"path": "models/egyptian/info.json", "size": 164, "sha256": "2998c5dcaaeef896a3aeabc632ba6e1e02af13598c1b31992a3f28d0a3366eca"}
    ]
+  },
+  {
+   "key": "picture-ai",
+   "name": "Picture recognition model",
+   "version": "2023.05.19",
+   "summary": "Looks at a model's picture so Library Organizer can tell its category (CLIP ViT-B/16, picture half, works without internet).",
+   "summary_ar": "بيبص على صورة الموديل عشان Library Organizer يعرف تصنيفه (CLIP، بيشتغل من غير نت).",
+   "license": "MIT (OpenAI CLIP)",
+   "homepage": "https://huggingface.co/Xenova/clip-vit-base-patch16/tree/342fdf2f67aded64d138ff074745fb4a5d2bba5f",
+   "used_by": ["library-organizer"],
+   "sources": [
+    {"type": "file", "url": "https://huggingface.co/Xenova/clip-vit-base-patch16/resolve/342fdf2f67aded64d138ff074745fb4a5d2bba5f/onnx/vision_model_quantized.onnx", "to": "models/vision_model_quantized.onnx"}
+   ],
+   "files": [
+    {"path": "models/vision_model_quantized.onnx", "size": 87461602, "sha256": "44eece4fe5fe4e0359a88268a327adf758633a1aade3917690b952bef1501f96"}
+   ]
   }
  ]
 }
