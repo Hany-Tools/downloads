@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shut down the PC</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="Shut down PC">
+<link rel="icon" href="off-icon.png"><link rel="apple-touch-icon" href="off-icon.png">
+<style>
+/* The page behind the QR code of Hany Auto Shutdown. The part after # is the secret shared with the PC: the browser never sends it. */
+:root{color-scheme:dark;--bg:#16181b;--card:#1f2226;--ink:#eceae6;--soft:#a5a39e;--line:#2f3237;--gold:#C79A40;--goldHi:#F2D488;--btn:#16181b}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f5f3;--card:#ffffff;--ink:#1c1e21;--soft:#5c5a56;--line:#e2dfd9;--gold:#B88A2E;--goldHi:#E3C068;--btn:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Cairo,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+/* logo band: design "E · Gold ribbons" (same as the programs) */
+.brand{--bh:140px;--L:116px;--LW:292px;--top:12px;--barTop:98px;--barW:39px;--barLeft:74px;--gap:170px;
+  --rc:url('band/ribbon-dark-center.jpg');--rl:url('band/ribbon-dark-left.jpg');--rr:url('band/ribbon-dark-right.jpg');
+  --logo:url('band/logo-white.png');--emb:.8;--bline:#333333;--drop:rgba(0,0,0,.45);
+  position:relative;height:var(--bh);background:#1C1E21 var(--rc) 0 0/100% 100% no-repeat;border-bottom:1px solid var(--bline)}
+:root[data-theme=light] .brand{--rc:url('band/ribbon-light-center.jpg');--rl:url('band/ribbon-light-left.jpg');--rr:url('band/ribbon-light-right.jpg');
+  --logo:url('band/logo-black.png');--emb:.12;--bline:#E2DFD9;--drop:rgba(0,0,0,.07);background-color:#F6F5F3}
+.brand .rib{position:absolute;top:0;height:100%;background:0 0/100% 100% no-repeat}
+.brand .rib.l{left:0;width:min(31.3%,calc(50% - var(--gap)));background-image:var(--rl)}
+.brand .rib.r{right:0;width:min(30.9%,calc(50% - var(--gap)));background-image:var(--rr)}
+.brand .emb,.brand .logo{position:absolute;left:calc(50% - var(--LW) / 2);top:var(--top);width:var(--LW);height:var(--L);background:url('band/logo-black.png') 0 0/100% 100% no-repeat}
+.brand .emb{top:calc(var(--top) + 1px);opacity:var(--emb)}
+.brand .logo{background-image:var(--logo)}
+.brand .gold{position:absolute;top:var(--barTop);left:calc(50% + var(--barLeft));width:var(--barW);height:2px;background:linear-gradient(90deg,var(--gold),var(--goldHi),var(--gold))}
+.brand::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:6px;background:linear-gradient(180deg,var(--drop),rgba(0,0,0,0));pointer-events:none}
+@media (max-width:520px){.brand{--bh:88px;--L:68px;--LW:171px;--top:10px;--barTop:61px;--barW:23px;--barLeft:44px;--gap:109.5px}}
+
+main{max-width:520px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left)) 48px}
+.bar{display:flex;justify-content:flex-end;margin-bottom:14px}
+button{font:600 17px Cairo,"Segoe UI",system-ui,sans-serif;cursor:pointer;min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--goldHi);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.lang{min-height:44px;border-color:var(--gold)}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px;margin-bottom:18px;text-align:center}
+.pc h1{font-size:24px;line-height:1.3;margin:0;overflow-wrap:anywhere}
+.st{margin:4px 0 0;color:var(--soft)}
+.st::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--soft);margin-inline-end:8px}
+.st.on::before{background:#3fb871}.st.go::before{background:var(--gold)}.st.bad::before{background:#d9534f}
+.big{display:block;width:184px;height:184px;margin:22px auto 6px;border-radius:50%;border:0;padding:0;color:#fff;font-size:20px;font-weight:800;
+  background:radial-gradient(circle at 35% 25%,#e2514b,#B91C1C 55%,#7f1212);box-shadow:0 10px 30px rgba(185,28,28,.35),0 2px 0 rgba(255,255,255,.25) inset}
+.big svg{display:block;margin:0 auto 6px;width:58px;height:58px}
+.big:active{transform:scale(.97)}
+.big:disabled{background:var(--line);box-shadow:none;color:var(--soft);opacity:1}
+.n{font-size:64px;font-weight:800;line-height:1.1;margin:18px 0 6px;font-variant-numeric:tabular-nums}
+.ask{margin:20px 0 14px;font-size:18px}
+.two{display:grid;gap:12px}
+.keep{border:0;color:#1c1e21;font-weight:800;min-height:56px;background:linear-gradient(180deg,var(--goldHi),var(--gold))}
+.red{border:0;color:#fff;font-weight:800;min-height:56px;background:#B91C1C}
+.note{color:var(--soft);font-size:15px;margin:10px 0 0;min-height:24px}
+.tasks{list-style:none;margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line);text-align:start;font-size:15px}
+.tasks li{display:flex;justify-content:space-between;gap:12px}.tasks li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tasks li span:last-child{color:var(--soft);flex:none}
+.forget{min-height:44px;border:0;color:var(--soft);font-weight:400;font-size:14px;text-decoration:underline;margin-top:8px}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px}
+details p{margin:0 0 12px;color:var(--soft);font-size:15.5px}
+details b{color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="brand"><div class="rib l"></div><div class="rib r"></div><div class="emb"></div><div class="logo" role="img" aria-label="Hany Naguib Designs"></div><div class="gold"></div></header>
+<main>
+<div class="bar"><button class="lang" id="lang" type="button"></button></div>
+<div id="pcs"></div>
+<details id="help"><summary></summary><div id="helpText"></div></details>
+</main>
+<script>
+'use strict';
+{
+const root = document.documentElement, mq = matchMedia('(prefers-color-scheme: light)');
+const theme = () => root.dataset.theme = mq.matches ? 'light' : 'dark'; theme(); mq.addEventListener('change', theme);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { } } };
+let lang = store.get('lang') || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en');
+const T = (en, ar) => lang === 'ar' ? ar : en;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const enc = new TextEncoder(), dec = new TextDecoder(), API = 'api/off';
+const b64 = u => btoa(String.fromCharCode(...u)), un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const POWER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8M6.8 6.6a7.5 7.5 0 1 0 10.4 0"/></svg>';
+
+// the secret -> the mailbox's number and three keys (hany-auto-shutdown: Phone.cs does the same)
+async function open(k) {
+  const raw = un64(k.replace(/-/g, '+').replace(/_/g, '/') + '=='), h = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const d = async s => new Uint8Array(await crypto.subtle.sign('HMAC', h, enc.encode(s)));
+  const mac = async s => crypto.subtle.importKey('raw', await d(s), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+  return { id: [...(await d('id')).slice(0, 16)].map(x => x.toString(16).padStart(2, '0')).join(''), aes: await crypto.subtle.importKey('raw', await d('enc'), 'AES-CBC', false, ['encrypt', 'decrypt']), cmd: await mac('mac-cmd'), st: await mac('mac-st') };
+}
+async function seal(c, o) {
+  const iv = crypto.getRandomValues(new Uint8Array(16)), x = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, c.aes, enc.encode(JSON.stringify(o))));
+  const body = new Uint8Array([...iv, ...x]), m = new Uint8Array(await crypto.subtle.sign('HMAC', c.cmd, body)); return b64(new Uint8Array([...body, ...m]));
+}
+async function unseal(c, s) {
+  const a = un64(s), body = a.slice(0, -32); if (!await crypto.subtle.verify('HMAC', c.st, a.slice(-32), body)) throw 'seal';
+  return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-CBC', iv: body.slice(0, 16) }, c.aes, body.slice(16))));
+}
+
+let pcs = []; try { pcs = JSON.parse(store.get('offpcs') || '[]').filter(p => /^[\w-]{22}$/.test(p.k)); } catch { }
+const save = () => store.set('offpcs', JSON.stringify(pcs.map(p => ({ k: p.k, name: p.name }))));
+function fromAddress() {
+  const k = location.hash.slice(1); if (!/^[\w-]{22}$/.test(k)) return;
+  let p = pcs.find(x => x.k === k); if (p) pcs.splice(pcs.indexOf(p), 1); else p = { k, name: '' };
+  pcs.unshift(p); save();
+}
+
+async function send(p, c) {
+  p.err = ''; p.sent = c; p.sentAt = Date.now(); paint();
+  try {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ id: p.c.id, cmd: await seal(p.c, { c, ch: p.s ? p.s.ch : '' }) }) }); if (!r.ok) throw r.status;
+  } catch { p.sent = ''; p.err = 'net'; }
+  paint(); wake();
+}
+async function look(p) {
+  try {
+    if (!p.c) p.c = await open(p.k);
+    if (Date.now() - (p.hi || 0) > 45000) { p.hi = Date.now(); fetch(API, { method: 'POST', body: JSON.stringify({ id: p.c.id, cmd: await seal(p.c, { c: 'hi' }) }) }).catch(() => { }); }
+    const r = await fetch(API + '?id=' + p.c.id, { cache: 'no-store' }); if (!r.ok) throw r.status;
+    const o = await r.json(); p.net = true; p.age = o.age;
+    if (o.st && o.st !== p.raw) {
+      const s = await unseal(p.c, o.st), old = p.s; p.raw = o.st; p.s = s; p.end = s.left ? Date.now() + (s.left - o.age) * 1000 : 0;
+      if (s.name !== p.name) { p.name = s.name; save(); }
+      if (old && old.ch !== s.ch) p.sent = '';   // the PC took the command
+    }
+    if (p.err === 'net') p.err = '';
+    if (p.sent && Date.now() - p.sentAt > 40000) { p.sent = ''; p.err = 'late'; }
+  } catch { p.net = false; }
+}
+const online = p => p.age != null && p.age < 100 && p.s;
+
+function card(p) {
+  const c = el('section', 'pc'), s = p.s || {}, on = online(p), m = on ? s.m : '', add = (...a) => { const e = el(...a); c.append(e); return e; };
+  const btn = (cls, text, f, where) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = f; (where || c).append(b); return b; };
+  const h = add('h1', '', p.name || T('My PC', 'جهازي')); h.dir = 'auto';
+  const gone = p.s && p.s.m === 'off' && (p.age == null || p.age > 25);
+  const state = p.net === undefined ? ['', T('Looking for the PC…', 'بدوّر على الجهاز…')] : !p.net ? ['bad', T('No internet on this phone', 'الموبايل مفيهوش إنترنت')]
+    : gone ? ['', T('The PC is off', 'الجهاز اتقفل')] : !on ? ['', T('The PC is off, or cannot be reached', 'الجهاز مقفول، أو مش واصلين له')]
+    : m === 'count' ? ['go', T('Shutting down soon', 'هيتقفل بعد شوية')] : m === 'off' ? ['go', T('Shutting down now…', 'بيتقفل دلوقتي…')] : m === 'fail' ? ['bad', T('Windows did not shut down', 'الويندوز ماقفلش')]
+    : m === 'test' ? ['go', T('Test copy: the PC would have shut down', 'نسخة تجربة: الجهاز كان هيتقفل')] : m === 'wait' ? ['on', T('On · waiting for tasks', 'مفتوح · مستني مهام تخلص')] : ['on', T('On', 'مفتوح')];
+  add('p', 'st ' + state[0], state[1]).setAttribute('role', 'status');
+  if (on && m === 'count') {
+    const n = add('div', 'n'); n.dataset.end = p.end; n.dir = 'ltr';
+    btn('keep', p.sent ? T('Cancelling…', 'بيلغي…') : T('Cancel, keep the PC on', 'إلغاء، سيب الجهاز مفتوح'), () => send(p, 'cancel')).disabled = !!p.sent;
+  } else if (p.ask && on) {
+    add('p', 'ask', T('Shut the PC down? Every open program closes without saving.', 'تقفل الجهاز؟ كل البرامج المفتوحة هتتقفل من غير حفظ.'));
+    const w = add('div', 'two');
+    btn('red', T('Yes, shut it down', 'أيوه، اقفله'), () => { p.ask = false; send(p, 'off'); }, w); btn('', T('No', 'لأ'), () => { p.ask = false; paint(); }, w);
+  } else {
+    const b = btn('big', '', () => { p.ask = true; p.err = ''; paint(); }); b.innerHTML = POWER; b.append(T('Shut down', 'اقفل الجهاز')); b.disabled = !on || !!p.sent || m === 'off';
+  }
+  add('p', 'note', p.sent ? T('Sent. The PC answers within 20 seconds…', 'اتبعت. الجهاز هيرد خلال 20 ثانية…') : p.err === 'late' ? T('The PC did not answer. Try again.', 'الجهاز ماردّش. جرّب تاني.') : p.err ? T('Could not send. Check the internet.', 'ماتبعتش. شوف الإنترنت.') : '').setAttribute('role', 'status');
+  if (on && s.tasks && s.tasks.length) {
+    const names = { Done: T('Finished', 'خلص'), Failed: T('Failed', 'فشل'), Stuck: T('Not moving', 'واقف'), Quiet: T('Quiet', 'ساكت'), Waiting: T('Not started', 'لسه مابدأش'), Working: T('Working', 'شغال') };
+    const u = add('ul', 'tasks'); for (const [n, st] of s.tasks) { const li = el('li'), a = el('span', '', n); a.dir = 'auto'; li.append(a, el('span', '', names[st] || '')); u.append(li); }
+  }
+  if (!on) btn('forget', T('Remove this PC from the page', 'شيل الجهاز ده من الصفحة'), () => { pcs.splice(pcs.indexOf(p), 1); save(); if (location.hash.slice(1) === p.k) history.replaceState(null, '', location.pathname); paint(); });
+  return c;
+}
+let last = '';
+function paint() {
+  const key = JSON.stringify([lang, pcs.map(p => [p.k, p.name, p.s, online(p) ? 1 : 0, p.age > 25, p.net, p.ask, p.sent, p.err])]);
+  if (key !== last) {   // only when something changed: a button must not vanish under a finger
+    last = key; root.lang = lang; root.dir = T('ltr', 'rtl'); document.title = T('Shut down the PC', 'اقفل الجهاز');
+    document.getElementById('lang').textContent = T('عربي', 'English');
+    const box = document.getElementById('pcs'); box.replaceChildren(...pcs.map(card));
+    if (!pcs.length) { const c = el('section', 'pc'); c.append(el('h1', '', T('No PC here yet', 'مفيش جهاز هنا لسه')), el('p', 'st', T('On the PC open Hany Auto Shutdown, choose “Shut down from my phone”, and point this phone’s camera at the code.', 'على الكمبيوتر افتح Hany Auto Shutdown، ودوس "القفل من الموبايل"، ووجّه كاميرا الموبايل على الكود.'))); box.append(c); }
+    document.querySelector('#help summary').textContent = T('Help', 'مساعدة');
+    document.getElementById('helpText').innerHTML = T(
+      '<p><b>What it does.</b> Shuts your PC down from anywhere with internet. A countdown appears on the PC first; you can cancel it here or on the PC.</p><p><b>Keep it handy.</b> Open the browser’s menu and choose “Add to Home Screen”.</p><p><b>Nothing is saved.</b> Every open program on the PC closes at once, without asking.</p><p><b>“Cannot be reached”.</b> The PC is off, asleep or without internet, or Hany Auto Shutdown is not running next to its clock.</p><p><b>Several PCs.</b> Scan the code of each one: they all appear on this page.</p><p><b>Lost phone?</b> On the PC choose “New code”. The old phone can do nothing any more.</p>',
+      '<p><b>بتعمل إيه.</b> بتقفل الكمبيوتر من أي مكان فيه إنترنت. الأول بيظهر عدّ تنازلي على الجهاز، وتقدر تلغيه من هنا أو من الجهاز.</p><p><b>خليها قدامك.</b> من قايمة المتصفح اختار "Add to Home Screen" أو "إضافة إلى الشاشة الرئيسية".</p><p><b>مفيش حاجة بتتحفظ.</b> كل البرامج المفتوحة على الجهاز بتتقفل على طول من غير سؤال.</p><p><b>"مش واصلين له".</b> الجهاز مقفول أو نايم (Sleep) أو من غير إنترنت، أو Hany Auto Shutdown مش شغال جنب الساعة.</p><p><b>أكتر من جهاز.</b> صوّر الكود بتاع كل جهاز، وكلهم هيظهروا في الصفحة دي.</p><p><b>الموبايل ضاع؟</b> على الكمبيوتر دوس "كود جديد"، والموبايل القديم مش هيقدر يعمل حاجة.</p>');
+  }
+  for (const n of document.querySelectorAll('.n')) { const l = Math.max(0, Math.ceil((n.dataset.end - Date.now()) / 1000)); n.textContent = Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0'); }
+}
+document.getElementById('lang').onclick = () => { lang = T('ar', 'en'); store.set('lang', lang); paint(); };
+
+let timer, busy = false, again = false, touched = Date.now();
+async function round() {
+  clearTimeout(timer); if (busy) { again = true; return; }
+  if (document.hidden) return;
+  busy = true; await Promise.all(pcs.map(look)); busy = false; paint();
+  if (again) { again = false; return round(); }
+  timer = setTimeout(round, Date.now() - touched > 300000 ? 20000 : pcs.some(p => p.sent || p.s && p.s.m === 'count') ? 2000 : 4000);
+}
+const wake = () => { touched = Date.now(); round(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { for (const p of pcs) p.hi = 0; wake(); } });
+document.addEventListener('pointerdown', () => touched = Date.now());
+addEventListener('hashchange', () => { fromAddress(); paint(); wake(); });
+setInterval(paint, 500);
+fromAddress(); paint(); round();
+}
+</script>
+</body>
+</html>

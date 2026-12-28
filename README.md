@@ -11,3 +11,5 @@ This repository holds only the released programs (in [Releases](https://github.c
 - Hany Tools Launcher reads `index.json` to find updates.
 
 Released versions are never replaced: a fix always gets a new version number.
+
+`site/off.html` + `api/off.mjs` are the phone page of Hany Auto Shutdown ("Shut down from my phone"): the relay only passes notes on that are sealed with a secret known to the phone and the PC.
