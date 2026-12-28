@@ -10,8 +10,8 @@
 <link rel="icon" href="off-icon.png"><link rel="apple-touch-icon" href="off-icon.png">
 <style>
 /* The page behind the QR code of Hany Auto Shutdown. The part after # is the secret shared with the PC: the browser never sends it. */
-:root{color-scheme:dark;--bg:#16181b;--card:#1f2226;--ink:#eceae6;--soft:#a5a39e;--line:#2f3237;--gold:#C79A40;--goldHi:#F2D488;--btn:#16181b}
-:root[data-theme=light]{color-scheme:light;--bg:#f6f5f3;--card:#ffffff;--ink:#1c1e21;--soft:#5c5a56;--line:#e2dfd9;--gold:#B88A2E;--goldHi:#E3C068;--btn:#ffffff}
+:root{color-scheme:dark;--bg:#16181b;--card:#1f2226;--ink:#eceae6;--soft:#a5a39e;--line:#2f3237;--gold:#C79A40;--goldHi:#F2D488;--btn:#16181b;--work:#F2D488;--ok:#5fd08c;--bad:#ff8d87}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f5f3;--card:#ffffff;--ink:#1c1e21;--soft:#5c5a56;--line:#e2dfd9;--gold:#B88A2E;--goldHi:#E3C068;--btn:#ffffff;--work:#855f12;--ok:#1d7a46;--bad:#b3261e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.6 Cairo,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -43,9 +43,9 @@ button:disabled{opacity:.45;cursor:default}
 .st{margin:4px 0 0;color:var(--soft)}
 .st::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--soft);margin-inline-end:8px}
 .st.on::before{background:#3fb871}.st.go::before{background:var(--gold)}.st.bad::before{background:#d9534f}
-.big{display:block;width:184px;height:184px;margin:22px auto 6px;border-radius:50%;border:0;padding:0;color:#fff;font-size:20px;font-weight:800;
+.big{display:block;width:148px;height:148px;margin:22px auto 6px;border-radius:50%;border:0;padding:0;color:#fff;font-size:18px;font-weight:800;
   background:radial-gradient(circle at 35% 25%,#e2514b,#B91C1C 55%,#7f1212);box-shadow:0 10px 30px rgba(185,28,28,.35),0 2px 0 rgba(255,255,255,.25) inset}
-.big svg{display:block;margin:0 auto 6px;width:58px;height:58px}
+.big svg{display:block;margin:0 auto 4px;width:44px;height:44px}
 .big:active{transform:scale(.97)}
 .big:disabled{background:var(--line);box-shadow:none;color:var(--soft);opacity:1}
 .n{font-size:64px;font-weight:800;line-height:1.1;margin:18px 0 6px;font-variant-numeric:tabular-nums}
@@ -56,6 +56,15 @@ button:disabled{opacity:.45;cursor:default}
 .note{color:var(--soft);font-size:15px;margin:10px 0 0;min-height:24px}
 .tasks{list-style:none;margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line);text-align:start;font-size:15px}
 .tasks li{display:flex;justify-content:space-between;gap:12px}.tasks li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tasks li span:last-child{color:var(--soft);flex:none}
+.jobs{list-style:none;margin:18px 0 0;padding:0;text-align:start;border-top:1px solid var(--line)}
+.jobs li{padding:12px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.row b{font-weight:600;font-size:16px;line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row span{flex:none;font-size:14.5px;font-weight:600;color:var(--soft)}
+.Working .row span{color:var(--work)}.Done .row span,.Closed .row span{color:var(--ok)}.Failed .row span,.Stuck .row span{color:var(--bad)}
+.jobs small{display:block;font-size:13.5px;line-height:1.5;color:var(--soft);overflow-wrap:anywhere}
+.track{height:6px;border-radius:3px;background:var(--line);margin:8px 0 6px;overflow:hidden}.track i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--goldHi))}
+.sum{margin:14px 0 0;font-size:18px;font-weight:600}
 .forget{min-height:44px;border:0;color:var(--soft);font-weight:400;font-size:14px;text-decoration:underline;margin-top:8px}
 details{border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:600;min-height:44px}
@@ -109,7 +118,7 @@ function fromAddress() {
 }
 
 async function send(p, c) {
-  p.err = ''; p.sent = c; p.sentAt = Date.now(); paint();
+  p.err = ''; p.sent = c; p.sentAt = p.hi = Date.now(); paint();
   try {
     const r = await fetch(API, { method: 'POST', body: JSON.stringify({ id: p.c.id, cmd: await seal(p.c, { c, ch: p.s ? p.s.ch : '' }) }) }); if (!r.ok) throw r.status;
   } catch { p.sent = ''; p.err = 'net'; }
@@ -118,7 +127,8 @@ async function send(p, c) {
 async function look(p) {
   try {
     if (!p.c) p.c = await open(p.k);
-    if (Date.now() - (p.hi || 0) > 45000) { p.hi = Date.now(); fetch(API, { method: 'POST', body: JSON.stringify({ id: p.c.id, cmd: await seal(p.c, { c: 'hi' }) }) }).catch(() => { }); }
+    if (!p.sent && Date.now() - (p.hi || 0) > 45000) {   // the relay keeps one note: never over a command the PC has not read yet
+      p.hi = Date.now(); fetch(API, { method: 'POST', body: JSON.stringify({ id: p.c.id, cmd: await seal(p.c, { c: 'hi' }) }) }).catch(() => { }); }
     const r = await fetch(API + '?id=' + p.c.id, { cache: 'no-store' }); if (!r.ok) throw r.status;
     const o = await r.json(); p.net = true; p.age = o.age;
     if (o.st && o.st !== p.raw) {
@@ -132,6 +142,27 @@ async function look(p) {
 }
 const online = p => p.age != null && p.age < 100 && p.s;
 
+// "3:20 AM", or with the day when it was not today
+const clock = t => { const d = new Date(t * 1000), day = d.toDateString() !== new Date().toDateString(); return d.toLocaleString(T('en-GB', 'ar-EG-u-nu-latn'), { hour: 'numeric', minute: '2-digit', hour12: true, ...(day ? { weekday: 'long' } : {}) }); };
+function jobs(c, s) {
+  const names = { Working: T('Working', 'شغال'), Quiet: T('Just went quiet', 'هدي دلوقتي'), Stuck: T('Not moving', 'واقف'), Paused: T('Paused', 'متوقف'), Done: T('Finished', 'خلص'), Failed: T('Failed', 'فشل'), Closed: T('Closed', 'اتقفل'), Waiting: T('Not started', 'لسه مابدأش') };
+  const n = k => s.jobs.filter(j => k.includes(j.s)).length, w = n(['Working', 'Quiet']), d = n(['Done', 'Closed']), f = n(['Failed', 'Stuck']);
+  c.append(el('p', 'sum', w + d + f === 0 ? T('Nothing is working now', 'مفيش حاجة شغالة دلوقتي') : [w ? w + T(' working', ' شغال') : T('Nothing working', 'مفيش حاجة شغالة'), d ? d + T(' finished', ' خلص') : '', f ? f + T(' with a problem', ' فيه مشكلة') : ''].filter(x => x).join(' · ')));
+  if (s.jobs.length) {
+    const u = el('ul', 'jobs'); c.append(u);
+    for (const j of s.jobs) {
+      const li = el('li', names[j.s] ? j.s : ''), r = el('div', 'row'), a = el('b'), has = j.p !== undefined && j.s !== 'Done'; a.append(el('bdi', '', j.n));
+      r.append(a, el('span', '', (names[j.s] || '') + (has ? ' \u2066' + j.p + '%\u2069' : ''))); li.append(r);
+      if (has) { const t = el('div', 'track'), i = el('i'); i.style.width = j.p + '%'; t.append(i); li.append(t); }
+      if (j.d) { const x = el('small'); x.append(el('bdi', '', j.d)); li.append(x); }
+      if (j.t) li.append(el('small', '', (j.s === 'Working' ? T('Since ', 'من ') : j.s === 'Quiet' || j.s === 'Stuck' ? T('Last worked ', 'آخر شغل ') : T('At ', 'الساعة ')) + clock(j.t)));
+      if (j.w) li.append(el('small', '', T('The PC waits for this one, then shuts down', 'الجهاز مستني دي تخلص وبعدين يقفل')));
+      u.append(li);
+    }
+  }
+  if (s.open && s.open.length) { const x = el('p', 'note', T('Open, doing nothing: ', 'مفتوح ومش شغال: ') + s.open.join(T(', ', '، '))); x.style.textAlign = 'start'; c.append(x); }
+}
+
 function card(p) {
   const c = el('section', 'pc'), s = p.s || {}, on = online(p), m = on ? s.m : '', add = (...a) => { const e = el(...a); c.append(e); return e; };
   const btn = (cls, text, f, where) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = f; (where || c).append(b); return b; };
@@ -142,6 +173,7 @@ function card(p) {
     : m === 'count' ? ['go', T('Shutting down soon', 'هيتقفل بعد شوية')] : m === 'off' ? ['go', T('Shutting down now…', 'بيتقفل دلوقتي…')] : m === 'fail' ? ['bad', T('Windows did not shut down', 'الويندوز ماقفلش')]
     : m === 'test' ? ['go', T('Test copy: the PC would have shut down', 'نسخة تجربة: الجهاز كان هيتقفل')] : m === 'wait' ? ['on', T('On · waiting for tasks', 'مفتوح · مستني مهام تخلص')] : ['on', T('On', 'مفتوح')];
   add('p', 'st ' + state[0], state[1]).setAttribute('role', 'status');
+  if (on && s.jobs && m !== 'count') jobs(c, s);
   if (on && m === 'count') {
     const n = add('div', 'n'); n.dataset.end = p.end; n.dir = 'ltr';
     btn('keep', p.sent ? T('Cancelling…', 'بيلغي…') : T('Cancel, keep the PC on', 'إلغاء، سيب الجهاز مفتوح'), () => send(p, 'cancel')).disabled = !!p.sent;
@@ -153,25 +185,27 @@ function card(p) {
     const b = btn('big', '', () => { p.ask = true; p.err = ''; paint(); }); b.innerHTML = POWER; b.append(T('Shut down', 'اقفل الجهاز')); b.disabled = !on || !!p.sent || m === 'off';
   }
   add('p', 'note', p.sent ? T('Sent. The PC answers within 20 seconds…', 'اتبعت. الجهاز هيرد خلال 20 ثانية…') : p.err === 'late' ? T('The PC did not answer. Try again.', 'الجهاز ماردّش. جرّب تاني.') : p.err ? T('Could not send. Check the internet.', 'ماتبعتش. شوف الإنترنت.') : '').setAttribute('role', 'status');
-  if (on && s.tasks && s.tasks.length) {
+  if (on && !s.jobs && s.tasks && s.tasks.length) {   // Hany Auto Shutdown 1.1.0
     const names = { Done: T('Finished', 'خلص'), Failed: T('Failed', 'فشل'), Stuck: T('Not moving', 'واقف'), Quiet: T('Quiet', 'ساكت'), Waiting: T('Not started', 'لسه مابدأش'), Working: T('Working', 'شغال') };
     const u = add('ul', 'tasks'); for (const [n, st] of s.tasks) { const li = el('li'), a = el('span', '', n); a.dir = 'auto'; li.append(a, el('span', '', names[st] || '')); u.append(li); }
   }
+  if (on && s.jobs && m === 'count') jobs(c, s);   // while it counts, the cancel button stands first
   if (!on) btn('forget', T('Remove this PC from the page', 'شيل الجهاز ده من الصفحة'), () => { pcs.splice(pcs.indexOf(p), 1); save(); if (location.hash.slice(1) === p.k) history.replaceState(null, '', location.pathname); paint(); });
   return c;
 }
-let last = '';
+let last = '', held = false;   // a button must not be replaced between touching it and letting go
+for (const [e, v] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) document.addEventListener(e, () => v ? held = true : setTimeout(() => held = false, 50));
 function paint() {
   const key = JSON.stringify([lang, pcs.map(p => [p.k, p.name, p.s, online(p) ? 1 : 0, p.age > 25, p.net, p.ask, p.sent, p.err])]);
-  if (key !== last) {   // only when something changed: a button must not vanish under a finger
+  if (key !== last && !held) {   // only when something changed: a button must not vanish under a finger
     last = key; root.lang = lang; root.dir = T('ltr', 'rtl'); document.title = T('Shut down the PC', 'اقفل الجهاز');
     document.getElementById('lang').textContent = T('عربي', 'English');
     const box = document.getElementById('pcs'); box.replaceChildren(...pcs.map(card));
     if (!pcs.length) { const c = el('section', 'pc'); c.append(el('h1', '', T('No PC here yet', 'مفيش جهاز هنا لسه')), el('p', 'st', T('On the PC open Hany Auto Shutdown, choose “Shut down from my phone”, and point this phone’s camera at the code.', 'على الكمبيوتر افتح Hany Auto Shutdown، ودوس "القفل من الموبايل"، ووجّه كاميرا الموبايل على الكود.'))); box.append(c); }
     document.querySelector('#help summary').textContent = T('Help', 'مساعدة');
     document.getElementById('helpText').innerHTML = T(
-      '<p><b>What it does.</b> Shuts your PC down from anywhere with internet. A countdown appears on the PC first; you can cancel it here or on the PC.</p><p><b>Keep it handy.</b> Open the browser’s menu and choose “Add to Home Screen”.</p><p><b>Nothing is saved.</b> Every open program on the PC closes at once, without asking.</p><p><b>“Cannot be reached”.</b> The PC is off, asleep or without internet, or Hany Auto Shutdown is not running next to its clock.</p><p><b>Several PCs.</b> Scan the code of each one: they all appear on this page.</p><p><b>Lost phone?</b> On the PC choose “New code”. The old phone can do nothing any more.</p>',
-      '<p><b>بتعمل إيه.</b> بتقفل الكمبيوتر من أي مكان فيه إنترنت. الأول بيظهر عدّ تنازلي على الجهاز، وتقدر تلغيه من هنا أو من الجهاز.</p><p><b>خليها قدامك.</b> من قايمة المتصفح اختار "Add to Home Screen" أو "إضافة إلى الشاشة الرئيسية".</p><p><b>مفيش حاجة بتتحفظ.</b> كل البرامج المفتوحة على الجهاز بتتقفل على طول من غير سؤال.</p><p><b>"مش واصلين له".</b> الجهاز مقفول أو نايم (Sleep) أو من غير إنترنت، أو Hany Auto Shutdown مش شغال جنب الساعة.</p><p><b>أكتر من جهاز.</b> صوّر الكود بتاع كل جهاز، وكلهم هيظهروا في الصفحة دي.</p><p><b>الموبايل ضاع؟</b> على الكمبيوتر دوس "كود جديد"، والموبايل القديم مش هيقدر يعمل حاجة.</p>');
+      '<p><b>What it does.</b> Shuts your PC down from anywhere with internet. A countdown appears on the PC first; you can cancel it here or on the PC.</p><p><b>What the PC is doing.</b> Every download and program that works, and what finished in the last 24 hours. A program counts as finished when it worked for a minute or more and then stayed quiet for the minutes chosen on the PC. A percentage appears only for programs that show one.</p><p><b>Keep it handy.</b> Open the browser’s menu and choose “Add to Home Screen”.</p><p><b>Nothing is saved.</b> Every open program on the PC closes at once, without asking.</p><p><b>“Cannot be reached”.</b> The PC is off, asleep or without internet, or Hany Auto Shutdown is not running next to its clock.</p><p><b>Several PCs.</b> Scan the code of each one: they all appear on this page.</p><p><b>Lost phone?</b> On the PC choose “New code”. The old phone can do nothing any more.</p>',
+      '<p><b>بتعمل إيه.</b> بتقفل الكمبيوتر من أي مكان فيه إنترنت. الأول بيظهر عدّ تنازلي على الجهاز، وتقدر تلغيه من هنا أو من الجهاز.</p><p><b>الجهاز بيعمل إيه.</b> كل داونلود وبرنامج شغال، واللي خلص في آخر 24 ساعة. البرنامج بيتحسب خلص لما يشتغل دقيقة أو أكتر وبعدين يسكت المدة اللي مختارها على الجهاز. النسبة بتظهر للبرامج اللي بتعرضها بس.</p><p><b>خليها قدامك.</b> من قايمة المتصفح اختار "Add to Home Screen" أو "إضافة إلى الشاشة الرئيسية".</p><p><b>مفيش حاجة بتتحفظ.</b> كل البرامج المفتوحة على الجهاز بتتقفل على طول من غير سؤال.</p><p><b>"مش واصلين له".</b> الجهاز مقفول أو نايم (Sleep) أو من غير إنترنت، أو Hany Auto Shutdown مش شغال جنب الساعة.</p><p><b>أكتر من جهاز.</b> صوّر الكود بتاع كل جهاز، وكلهم هيظهروا في الصفحة دي.</p><p><b>الموبايل ضاع؟</b> على الكمبيوتر دوس "كود جديد"، والموبايل القديم مش هيقدر يعمل حاجة.</p>');
   }
   for (const n of document.querySelectorAll('.n')) { const l = Math.max(0, Math.ceil((n.dataset.end - Date.now()) / 1000)); n.textContent = Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0'); }
 }
