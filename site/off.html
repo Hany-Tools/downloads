@@ -150,7 +150,8 @@ async function look(p) {
       if (old && old.ch !== s.ch) { if (p.sent && s.re) { p.err = s.re; p.pick.clear(); } p.sent = ''; }   // the PC took the command; re = why it did not do it
       if (!p.sent) {   // what is ticked follows the PC: a task that is over or gone can't be waited for
         const now = new Map((s.jobs || []).filter(j => j.i).map(j => [j.i, j]));
-        for (const i of [...p.pick.keys()]) if (now.has(i) && s.m !== 'wait') p.pick.set(i, now.get(i)); else p.pick.delete(i);
+        for (const i of [...p.pick.keys()]) if (now.has(i) && s.m !== 'wait') p.pick.set(i, now.get(i));
+          else { p.pick.delete(i); if (p.ask === 'wait' && s.m !== 'wait') { p.ask = ''; p.err = 'gone'; } }   // never confirm a shorter list than the one that was read
         if (p.ask === 'wait' && !p.pick.size) p.ask = '';
       }
     }
