@@ -43,6 +43,8 @@ button:disabled{opacity:.45;cursor:default}
 .st{margin:4px 0 0;color:var(--soft)}
 .st::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--soft);margin-inline-end:8px}
 .st.on::before{background:#3fb871}.st.go::before{background:var(--gold)}.st.bad::before{background:#d9534f}
+.say{font-weight:600;color:var(--ink)}
+.stop{display:block;width:100%;margin-top:18px;border-color:var(--gold)}
 .big{display:block;width:148px;height:148px;margin:22px auto 6px;border-radius:50%;border:0;padding:0;color:#fff;font-size:18px;font-weight:800;
   background:radial-gradient(circle at 35% 25%,#e2514b,#B91C1C 55%,#7f1212);box-shadow:0 10px 30px rgba(185,28,28,.35),0 2px 0 rgba(255,255,255,.25) inset}
 .big svg{display:block;margin:0 auto 4px;width:44px;height:44px}
@@ -65,6 +67,16 @@ button:disabled{opacity:.45;cursor:default}
 .jobs small{display:block;font-size:13.5px;line-height:1.5;color:var(--soft);overflow-wrap:anywhere}
 .track{height:6px;border-radius:3px;background:var(--line);margin:8px 0 6px;overflow:hidden}.track i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--goldHi))}
 .sum{margin:14px 0 0;font-size:18px;font-weight:600}
+.jobs label{display:flex;gap:14px;align-items:flex-start;cursor:pointer;padding:12px 0;margin:-12px 0}.jobs label>div{flex:1}
+.jobs input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid var(--soft);border-radius:8px;background:var(--btn);cursor:pointer}
+.jobs input:checked{border-color:var(--gold);background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1e21' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat}
+.jobs input:focus-visible{outline:3px solid var(--goldHi);outline-offset:2px}
+.idle{border:0;padding:0;margin-top:14px;text-align:start}.idle summary{display:flex;align-items:center;gap:10px;list-style:none}.idle summary::-webkit-details-marker{display:none}
+.idle summary::before{content:'';width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(-45deg);margin-inline-start:2px}[dir=rtl] .idle summary::before{transform:rotate(135deg)}.idle[open] summary::before{transform:rotate(45deg)}
+.idle .jobs{margin-top:4px}
+.go{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:1;display:block;width:100%;margin-top:16px;line-height:1.35;padding:10px 18px;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+.what{margin:0 0 14px;padding-inline-start:22px;text-align:start;font-weight:600}.what li{overflow-wrap:anywhere;margin:4px 0}
+.ask+.what{margin-top:0}.left{text-align:start;margin:0 0 12px}
 .forget{min-height:44px;border:0;color:var(--soft);font-weight:400;font-size:14px;text-decoration:underline;margin-top:8px}
 details{border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:600;min-height:44px}
@@ -117,14 +129,15 @@ function fromAddress() {
   pcs.unshift(p); save();
 }
 
-async function send(p, c) {
+async function send(p, c, more) {
   p.err = ''; p.sent = c; p.sentAt = p.hi = Date.now(); paint();
   try {
-    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ id: p.c.id, cmd: await seal(p.c, { c, ch: p.s ? p.s.ch : '' }) }) }); if (!r.ok) throw r.status;
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ id: p.c.id, cmd: await seal(p.c, { c, ch: p.s ? p.s.ch : '', ...more }) }) }); if (!r.ok) throw r.status;
   } catch { p.sent = ''; p.err = 'net'; }
   paint(); wake();
 }
 async function look(p) {
+  p.pick ??= new Map();   // the ticked tasks: id -> task
   try {
     if (!p.c) p.c = await open(p.k);
     if (!p.sent && Date.now() - (p.hi || 0) > 45000) {   // the relay keeps one note: never over a command the PC has not read yet
@@ -134,7 +147,12 @@ async function look(p) {
     if (o.st && o.st !== p.raw) {
       const s = await unseal(p.c, o.st), old = p.s; p.raw = o.st; p.s = s; p.end = s.left ? Date.now() + (s.left - o.age) * 1000 : 0;
       if (s.name !== p.name) { p.name = s.name; save(); }
-      if (old && old.ch !== s.ch) p.sent = '';   // the PC took the command
+      if (old && old.ch !== s.ch) { if (p.sent && s.re) { p.err = s.re; p.pick.clear(); } p.sent = ''; }   // the PC took the command; re = why it did not do it
+      if (!p.sent) {   // what is ticked follows the PC: a task that is over or gone can't be waited for
+        const now = new Map((s.jobs || []).filter(j => j.i).map(j => [j.i, j]));
+        for (const i of [...p.pick.keys()]) if (now.has(i) && s.m !== 'wait') p.pick.set(i, now.get(i)); else p.pick.delete(i);
+        if (p.ask === 'wait' && !p.pick.size) p.ask = '';
+      }
     }
     if (p.err === 'net') p.err = '';
     if (p.sent && Date.now() - p.sentAt > 40000) { p.sent = ''; p.err = 'late'; }
@@ -144,23 +162,34 @@ const online = p => p.age != null && p.age < 100 && p.s;
 
 // "3:20 AM", or with the day when it was not today
 const clock = t => { const d = new Date(t * 1000), day = d.toDateString() !== new Date().toDateString(); return d.toLocaleString(T('en-GB', 'ar-EG-u-nu-latn'), { hour: 'numeric', minute: '2-digit', hour12: true, ...(day ? { weekday: 'long' } : {}) }); };
-function jobs(c, s) {
+function jobs(c, s, p, free) {   // free = the tasks can be ticked
   const names = { Working: T('Working', 'شغال'), Quiet: T('Just went quiet', 'هدي دلوقتي'), Stuck: T('Not moving', 'واقف'), Paused: T('Paused', 'متوقف'), Done: T('Finished', 'خلص'), Failed: T('Failed', 'فشل'), Closed: T('Closed', 'اتقفل'), Waiting: T('Not started', 'لسه مابدأش') };
-  const n = k => s.jobs.filter(j => k.includes(j.s)).length, w = n(['Working', 'Quiet']), d = n(['Done', 'Closed']), f = n(['Failed', 'Stuck']);
-  c.append(el('p', 'sum', w + d + f === 0 ? T('Nothing is working now', 'مفيش حاجة شغالة دلوقتي') : [w ? w + T(' working', ' شغال') : T('Nothing working', 'مفيش حاجة شغالة'), d ? d + T(' finished', ' خلص') : '', f ? f + T(' with a problem', ' فيه مشكلة') : ''].filter(x => x).join(' · ')));
-  if (s.jobs.length) {
-    const u = el('ul', 'jobs'); c.append(u);
-    for (const j of s.jobs) {
-      const li = el('li', names[j.s] ? j.s : ''), r = el('div', 'row'), a = el('b'), has = j.p !== undefined && j.s !== 'Done'; a.append(el('bdi', '', j.n));
-      r.append(a, el('span', '', (names[j.s] || '') + (has ? ' \u2066' + j.p + '%\u2069' : ''))); li.append(r);
-      if (has) { const t = el('div', 'track'), i = el('i'); i.style.width = j.p + '%'; t.append(i); li.append(t); }
-      if (j.d) { const x = el('small'); x.append(el('bdi', '', j.d)); li.append(x); }
-      if (j.t) li.append(el('small', '', (j.s === 'Working' ? T('Since ', 'من ') : j.s === 'Quiet' || j.s === 'Stuck' ? T('Last worked ', 'آخر شغل ') : T('At ', 'الساعة ')) + clock(j.t)));
-      if (j.w) li.append(el('small', '', T('The PC waits for this one, then shuts down', 'الجهاز مستني دي تخلص وبعدين يقفل')));
+  const idle = s.jobs.filter(j => j.s === 'Open'), list = s.jobs.filter(j => j.s !== 'Open'), n = k => s.jobs.filter(j => k.includes(j.s)).length, w = n(['Working', 'Quiet']), d = n(['Done', 'Closed']), f = n(['Failed', 'Stuck']);
+  const mine = s.jobs.filter(j => j.w), lost = mine.some(j => j.s === 'Failed') && !s.any;
+  c.append(el('p', 'sum', s.m === 'wait' && mine.length ? lost ? T('A task failed, so the PC stays on', 'فيه مهمة فشلت، فالجهاز هيفضل مفتوح') : T('Shuts down when ' + (mine.length === 1 ? 'the chosen task finishes' : 'the ' + mine.length + ' chosen tasks finish'), mine.length === 1 ? 'هيقفل لما المهمة اللي اخترتها تخلص' : 'هيقفل لما المهام اللي اخترتها تخلص (' + mine.length + ')') : w + d + f === 0 ? T('Nothing is working now', 'مفيش حاجة شغالة دلوقتي') : [w ? w + T(' working', ' شغال') : T('Nothing working', 'مفيش حاجة شغالة'), d ? d + T(' finished', ' خلص') : '', f ? f + T(' with a problem', ' فيه مشكلة') : ''].filter(x => x).join(' · ')));
+  if (free) c.append(el('p', 'note', T('Tick what the PC should wait for. It shuts down when all of it is finished.', 'علّم على اللي الجهاز يستناه. لما كله يخلص، هيقفل لوحده.')));
+  const rows = (where, all) => {
+    const u = el('ul', 'jobs'); where.append(u);
+    for (const j of all) {
+      const li = el('li', names[j.s] ? j.s : ''), r = el('div', 'row'), a = el('b'), box = free && j.i ? el('div') : li, has = j.p !== undefined && j.s !== 'Done'; a.append(el('bdi', '', j.n));
+      r.append(a, el('span', '', (names[j.s] || '') + (has ? ' \u2066' + j.p + '%\u2069' : ''))); box.append(r);
+      if (box !== li) {
+        const l = el('label'), t = el('input'); t.type = 'checkbox'; t.checked = p.pick.has(j.i); t.dataset.i = j.i; t.onchange = () => { if (t.checked) p.pick.set(j.i, j); else p.pick.delete(j.i); p.err = ''; paint(); };
+        l.append(t, box); li.append(l);
+      }
+      if (has) { const t = el('div', 'track'), i = el('i'); i.style.width = j.p + '%'; t.append(i); box.append(t); }
+      if (j.d) { const x = el('small'); x.append(el('bdi', '', j.d)); box.append(x); }
+      if (j.t) box.append(el('small', '', (j.s === 'Working' ? T('Since ', 'من ') : j.s === 'Quiet' || j.s === 'Stuck' ? T('Last worked ', 'آخر شغل ') : T('At ', 'الساعة ')) + clock(j.t)));
+      if (j.w) box.append(el('small', '', T('The PC waits for this one, then shuts down', 'الجهاز مستني دي تخلص وبعدين يقفل')));
       u.append(li);
     }
-  }
-  if (s.open && s.open.length) { const x = el('p', 'note', T('Open, doing nothing: ', 'مفتوح ومش شغال: ') + s.open.join(T(', ', '، '))); x.style.textAlign = 'start'; c.append(x); }
+  };
+  if (list.length) rows(c, list);
+  const names2 = idle.length ? idle.map(j => j.n) : s.open || [];   // s.open: Hany Auto Shutdown 1.2.0
+  if (free && idle.length) {
+    const d = el('details', 'idle'); d.open = p.idle ?? !list.some(j => j.i); d.ontoggle = () => p.idle = d.open;
+    d.append(el('summary', '', T('Open, doing nothing', 'مفتوح ومش شغال') + ' (' + idle.length + ')')); rows(d, idle); c.append(d);
+  } else if (names2.length) { const x = el('p', 'note', T('Open, doing nothing: ', 'مفتوح ومش شغال: ') + [...new Set(names2)].join(T(', ', '، '))); x.style.textAlign = 'start'; c.append(x); }
 }
 
 function card(p) {
@@ -173,39 +202,53 @@ function card(p) {
     : m === 'count' ? ['go', T('Shutting down soon', 'هيتقفل بعد شوية')] : m === 'off' ? ['go', T('Shutting down now…', 'بيتقفل دلوقتي…')] : m === 'fail' ? ['bad', T('Windows did not shut down', 'الويندوز ماقفلش')]
     : m === 'test' ? ['go', T('Test copy: the PC would have shut down', 'نسخة تجربة: الجهاز كان هيتقفل')] : m === 'wait' ? ['on', T('On · waiting for tasks', 'مفتوح · مستني مهام تخلص')] : ['on', T('On', 'مفتوح')];
   add('p', 'st ' + state[0], state[1]).setAttribute('role', 'status');
-  if (on && s.jobs && m !== 'count') jobs(c, s);
+  const say = add('p', 'note say', p.sent ? T('Sent. The PC answers within 20 seconds…', 'اتبعت. الجهاز هيرد خلال 20 ثانية…') : p.err === 'late' ? T('The PC did not answer. Try again.', 'الجهاز ماردّش. جرّب تاني.') : p.err === 'gone' ? T('One of these tasks has just ended or closed, so nothing was started. Choose again.', 'واحدة من المهام دي خلصت أو اتقفلت دلوقتي، فالمراقبة مابدأتش. اختار تاني.') : p.err === 'busy' ? T('The PC is already shutting down.', 'الجهاز بيتقفل فعلاً.') : p.err ? T('Could not send. Check the internet.', 'ماتبعتش. شوف الإنترنت.') : ''); say.setAttribute('role', 'status'); say.hidden = !say.textContent;   // near the top, where it is seen
+  const free = on && !!s.jobs && !p.sent && !['count', 'off', 'wait'].includes(m) && s.jobs.some(j => j.i), ask = on && m !== 'count' ? p.ask : '';
+  if (on && s.jobs && m !== 'count' && ask !== 'wait') jobs(c, s, p, free);
+  if (free && !ask && p.pick.size) btn('keep go', T('Shut down when ' + (p.pick.size === 1 ? 'it finishes' : 'these ' + p.pick.size + ' finish'), p.pick.size === 1 ? 'اقفل الجهاز لما دي تخلص' : 'اقفل الجهاز لما دول يخلصوا (' + p.pick.size + ')'), () => { p.ask = 'wait'; p.err = ''; paint(); scrollTo(0, 0); });
   if (on && m === 'count') {
     const n = add('div', 'n'); n.dataset.end = p.end; n.dir = 'ltr';
     btn('keep', p.sent ? T('Cancelling…', 'بيلغي…') : T('Cancel, keep the PC on', 'إلغاء، سيب الجهاز مفتوح'), () => send(p, 'cancel')).disabled = !!p.sent;
-  } else if (p.ask && on) {
+  } else if (ask === 'wait') {
+    const all = [...p.pick.values()], q = s.q || 5, sleepy = all.filter(j => ['Open', 'Done'].includes(j.s)), u = el('ul', 'what');
+    add('p', 'ask', T('The PC shuts down when this is finished:', 'الجهاز هيقفل لما ده يخلص:'));
+    for (const j of all) { const li = el('li'); li.append(el('bdi', '', j.n)); u.append(li); } c.append(u);
+    if (sleepy.length) add('p', 'left', T('Not working now: ', 'مش شغال دلوقتي: ') + sleepy.map(j => j.n).join(T(', ', '، ')) + T('. The PC waits until it starts, works for a minute or more and then finishes.', '. الجهاز هيستنى لحد ما يبدأ، ويشتغل دقيقة أو أكتر، وبعدين يخلص.'));
+    if (all.some(j => j.k === 'p')) add('p', 'note left', T('A program counts as finished when it closes or stays quiet for ' + q + (q === 1 ? ' minute.' : ' minutes.'), 'البرنامج بيتحسب خلص لما يتقفل، أو يسكت ' + (q === 1 ? 'دقيقة.' : q === 2 ? 'دقيقتين.' : q <= 10 ? q + ' دقايق.' : q + ' دقيقة.')));
+    if (all.some(j => j.k === 'd')) add('p', 'note left', s.any ? T('If a download fails, the PC still shuts down.', 'لو داونلود فشل، الجهاز هيقفل برضه.') : T('If a download fails, the PC stays on.', 'لو داونلود فشل، الجهاز هيفضل مفتوح.'));
+    add('p', 'note left', T('Every open program closes without saving. You can stop the waiting from here at any time.', 'كل البرامج المفتوحة هتتقفل من غير حفظ. وتقدر توقف الانتظار من هنا في أي وقت.'));
+    const w = add('div', 'two');
+    btn('keep', T('Yes, wait and then shut down', 'أيوه، استنى وبعدين اقفل'), () => { p.ask = ''; send(p, 'wait', { ids: Object.fromEntries(all.map(j => [j.i, j.s])) }); }, w); btn('', T('Back', 'رجوع'), () => { p.ask = ''; paint(); }, w);
+  } else if (ask) {
     add('p', 'ask', T('Shut the PC down? Every open program closes without saving.', 'تقفل الجهاز؟ كل البرامج المفتوحة هتتقفل من غير حفظ.'));
     const w = add('div', 'two');
-    btn('red', T('Yes, shut it down', 'أيوه، اقفله'), () => { p.ask = false; send(p, 'off'); }, w); btn('', T('No', 'لأ'), () => { p.ask = false; paint(); }, w);
+    btn('red', T('Yes, shut it down', 'أيوه، اقفله'), () => { p.ask = ''; send(p, 'off'); }, w); btn('', T('No', 'لأ'), () => { p.ask = ''; paint(); }, w);
   } else {
-    const b = btn('big', '', () => { p.ask = true; p.err = ''; paint(); }); b.innerHTML = POWER; b.append(T('Shut down', 'اقفل الجهاز')); b.disabled = !on || !!p.sent || m === 'off';
+    if (on && m === 'wait') { const b = btn('stop', T('Stop waiting, keep the PC on', 'وقّف الانتظار، وسيب الجهاز مفتوح'), () => send(p, 'stop')); b.disabled = !!p.sent; }
+    const b = btn('big', '', () => { p.ask = 'off'; p.err = ''; paint(); }); b.innerHTML = POWER; b.append(m === 'wait' || free ? T('Shut down now', 'اقفل دلوقتي') : T('Shut down', 'اقفل الجهاز')); b.disabled = !on || !!p.sent || m === 'off';
   }
-  add('p', 'note', p.sent ? T('Sent. The PC answers within 20 seconds…', 'اتبعت. الجهاز هيرد خلال 20 ثانية…') : p.err === 'late' ? T('The PC did not answer. Try again.', 'الجهاز ماردّش. جرّب تاني.') : p.err ? T('Could not send. Check the internet.', 'ماتبعتش. شوف الإنترنت.') : '').setAttribute('role', 'status');
   if (on && !s.jobs && s.tasks && s.tasks.length) {   // Hany Auto Shutdown 1.1.0
     const names = { Done: T('Finished', 'خلص'), Failed: T('Failed', 'فشل'), Stuck: T('Not moving', 'واقف'), Quiet: T('Quiet', 'ساكت'), Waiting: T('Not started', 'لسه مابدأش'), Working: T('Working', 'شغال') };
     const u = add('ul', 'tasks'); for (const [n, st] of s.tasks) { const li = el('li'), a = el('span', '', n); a.dir = 'auto'; li.append(a, el('span', '', names[st] || '')); u.append(li); }
   }
-  if (on && s.jobs && m === 'count') jobs(c, s);   // while it counts, the cancel button stands first
+  if (on && s.jobs && m === 'count') jobs(c, s, p, false);   // while it counts, the cancel button stands first
   if (!on) btn('forget', T('Remove this PC from the page', 'شيل الجهاز ده من الصفحة'), () => { pcs.splice(pcs.indexOf(p), 1); save(); if (location.hash.slice(1) === p.k) history.replaceState(null, '', location.pathname); paint(); });
   return c;
 }
 let last = '', held = false;   // a button must not be replaced between touching it and letting go
-for (const [e, v] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) document.addEventListener(e, () => v ? held = true : setTimeout(() => held = false, 50));
+for (const [e, v] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) document.addEventListener(e, () => v ? held = true : setTimeout(() => { held = false; paint(); }, 50));
 function paint() {
-  const key = JSON.stringify([lang, pcs.map(p => [p.k, p.name, p.s, online(p) ? 1 : 0, p.age > 25, p.net, p.ask, p.sent, p.err])]);
+  const key = JSON.stringify([lang, pcs.map(p => [p.k, p.name, p.s, online(p) ? 1 : 0, p.age > 25, p.net, p.ask, p.sent, p.err, [...p.pick || []].map(x => x[0])])]);
   if (key !== last && !held) {   // only when something changed: a button must not vanish under a finger
     last = key; root.lang = lang; root.dir = T('ltr', 'rtl'); document.title = T('Shut down the PC', 'اقفل الجهاز');
     document.getElementById('lang').textContent = T('عربي', 'English');
-    const box = document.getElementById('pcs'); box.replaceChildren(...pcs.map(card));
+    const box = document.getElementById('pcs'), at = document.activeElement?.dataset?.i; box.replaceChildren(...pcs.map(card));
+    if (at) box.querySelector('input[data-i="' + at + '"]')?.focus({ preventScroll: true });
     if (!pcs.length) { const c = el('section', 'pc'); c.append(el('h1', '', T('No PC here yet', 'مفيش جهاز هنا لسه')), el('p', 'st', T('On the PC open Hany Auto Shutdown, choose “Shut down from my phone”, and point this phone’s camera at the code.', 'على الكمبيوتر افتح Hany Auto Shutdown، ودوس "القفل من الموبايل"، ووجّه كاميرا الموبايل على الكود.'))); box.append(c); }
     document.querySelector('#help summary').textContent = T('Help', 'مساعدة');
     document.getElementById('helpText').innerHTML = T(
-      '<p><b>What it does.</b> Shuts your PC down from anywhere with internet. A countdown appears on the PC first; you can cancel it here or on the PC.</p><p><b>What the PC is doing.</b> Every download and program that works, and what finished in the last 24 hours. A program counts as finished when it worked for a minute or more and then stayed quiet for the minutes chosen on the PC. A percentage appears only for programs that show one.</p><p><b>Keep it handy.</b> Open the browser’s menu and choose “Add to Home Screen”.</p><p><b>Nothing is saved.</b> Every open program on the PC closes at once, without asking.</p><p><b>“Cannot be reached”.</b> The PC is off, asleep or without internet, or Hany Auto Shutdown is not running next to its clock.</p><p><b>Several PCs.</b> Scan the code of each one: they all appear on this page.</p><p><b>Lost phone?</b> On the PC choose “New code”. The old phone can do nothing any more.</p>',
-      '<p><b>بتعمل إيه.</b> بتقفل الكمبيوتر من أي مكان فيه إنترنت. الأول بيظهر عدّ تنازلي على الجهاز، وتقدر تلغيه من هنا أو من الجهاز.</p><p><b>الجهاز بيعمل إيه.</b> كل داونلود وبرنامج شغال، واللي خلص في آخر 24 ساعة. البرنامج بيتحسب خلص لما يشتغل دقيقة أو أكتر وبعدين يسكت المدة اللي مختارها على الجهاز. النسبة بتظهر للبرامج اللي بتعرضها بس.</p><p><b>خليها قدامك.</b> من قايمة المتصفح اختار "Add to Home Screen" أو "إضافة إلى الشاشة الرئيسية".</p><p><b>مفيش حاجة بتتحفظ.</b> كل البرامج المفتوحة على الجهاز بتتقفل على طول من غير سؤال.</p><p><b>"مش واصلين له".</b> الجهاز مقفول أو نايم (Sleep) أو من غير إنترنت، أو Hany Auto Shutdown مش شغال جنب الساعة.</p><p><b>أكتر من جهاز.</b> صوّر الكود بتاع كل جهاز، وكلهم هيظهروا في الصفحة دي.</p><p><b>الموبايل ضاع؟</b> على الكمبيوتر دوس "كود جديد"، والموبايل القديم مش هيقدر يعمل حاجة.</p>');
+      '<p><b>What it does.</b> Shuts your PC down from anywhere with internet. A countdown appears on the PC first; you can cancel it here or on the PC.</p><p><b>Shut down when tasks finish.</b> Tick the downloads and programs, press “Shut down when these finish” and then “Yes”. The PC waits for all of them, even if you close this page. “Stop waiting” cancels it. A program that is doing nothing can be ticked too: the PC waits until it works and then finishes.</p><p><b>What the PC is doing.</b> Every download and program that works, and what finished in the last 24 hours. A program counts as finished when it worked for a minute or more and then stayed quiet for the minutes chosen on the PC. A percentage appears only for programs that show one.</p><p><b>Keep it handy.</b> Open the browser’s menu and choose “Add to Home Screen”.</p><p><b>Nothing is saved.</b> Every open program on the PC closes at once, without asking.</p><p><b>“Cannot be reached”.</b> The PC is off, asleep or without internet, or Hany Auto Shutdown is not running next to its clock.</p><p><b>Several PCs.</b> Scan the code of each one: they all appear on this page.</p><p><b>Lost phone?</b> On the PC choose “New code”. The old phone can do nothing any more.</p>',
+      '<p><b>بتعمل إيه.</b> بتقفل الكمبيوتر من أي مكان فيه إنترنت. الأول بيظهر عدّ تنازلي على الجهاز، وتقدر تلغيه من هنا أو من الجهاز.</p><p><b>يقفل لما المهام تخلص.</b> علّم على الداونلودات والبرامج، ودوس "اقفل الجهاز لما دول يخلصوا" وبعدين "أيوه". الجهاز هيستناهم كلهم حتى لو قفلت الصفحة دي. "وقّف الانتظار" بتلغي. وتقدر تعلّم على برنامج ساكت: الجهاز هيستناه يشتغل وبعدين يخلص.</p><p><b>الجهاز بيعمل إيه.</b> كل داونلود وبرنامج شغال، واللي خلص في آخر 24 ساعة. البرنامج بيتحسب خلص لما يشتغل دقيقة أو أكتر وبعدين يسكت المدة اللي مختارها على الجهاز. النسبة بتظهر للبرامج اللي بتعرضها بس.</p><p><b>خليها قدامك.</b> من قايمة المتصفح اختار "Add to Home Screen" أو "إضافة إلى الشاشة الرئيسية".</p><p><b>مفيش حاجة بتتحفظ.</b> كل البرامج المفتوحة على الجهاز بتتقفل على طول من غير سؤال.</p><p><b>"مش واصلين له".</b> الجهاز مقفول أو نايم (Sleep) أو من غير إنترنت، أو Hany Auto Shutdown مش شغال جنب الساعة.</p><p><b>أكتر من جهاز.</b> صوّر الكود بتاع كل جهاز، وكلهم هيظهروا في الصفحة دي.</p><p><b>الموبايل ضاع؟</b> على الكمبيوتر دوس "كود جديد"، والموبايل القديم مش هيقدر يعمل حاجة.</p>');
   }
   for (const n of document.querySelectorAll('.n')) { const l = Math.max(0, Math.ceil((n.dataset.end - Date.now()) / 1000)); n.textContent = Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0'); }
 }

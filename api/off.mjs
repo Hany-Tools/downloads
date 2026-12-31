@@ -7,7 +7,7 @@
 import { getCache } from '@vercel/functions';
 
 const CMD_TTL = 60, ST_TTL = 150;
-const ID = /^[0-9a-f]{32}$/, B64 = /^[A-Za-z0-9+/=]{20,4000}$/;
+const ID = /^[0-9a-f]{32}$/, B64 = /^[A-Za-z0-9+/=]{20,12000}$/;
 const say = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 export function handler(cache, now = () => Date.now()) {
@@ -24,11 +24,11 @@ export function handler(cache, now = () => Date.now()) {
     let b;
     try {
       const text = await request.text();
-      if (text.length > 5000) return say({ error: 'size' }, 413);
+      if (text.length > 12500) return say({ error: 'size' }, 413);
       b = JSON.parse(text);
     } catch { return say({ error: 'json' }, 400); }
     if (!b || !ID.test(b.id)) return say({ error: 'id' }, 400);
-    if (typeof b.cmd === 'string' && b.cmd.length <= 600 && B64.test(b.cmd)) {
+    if (typeof b.cmd === 'string' && b.cmd.length <= 2400 && B64.test(b.cmd)) {
       await cache.set('c-' + b.id, { v: b.cmd, at: now() }, { ttl: CMD_TTL });
       return say({ ok: true });
     }
