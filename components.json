@@ -10,7 +10,7 @@
    "summary_ar": "محرك الفيديو والصوت (نسخة Jellyfin من FFmpeg 7.1.3 لويندوز).",
    "license": "GPL-3.0 (FFmpeg); this build also contains the FDK-AAC encoder",
    "homepage": "https://github.com/jellyfin/jellyfin-ffmpeg/releases/tag/v7.1.3-1",
-   "used_by": ["movie-editor", "movie-joiner", "movie-audio-sync", "subtitle-sync", "video-grabber"],
+   "used_by": ["movie-editor", "movie-joiner", "movie-audio-sync", "subtitle-sync", "video-grabber", "hany-cinema"],
    "sources": [
     {
      "type": "zip",
