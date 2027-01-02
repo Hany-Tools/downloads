@@ -153,18 +153,18 @@
   {
    "key": "movie-model",
    "name": "Trained movie models",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "summary": "Two upscaling models for Movie Enhancer, trained further on real films: \"Mine\" and \"Mine sharper\".",
    "summary_ar": "موديلين تكبير لبرنامج Movie Enhancer متدرّبين زيادة على أفلام حقيقية: \"موديلي\" و\"موديلي الأحدّ\".",
    "license": "BSD-3-Clause (trained from Real-ESRGAN's realesr-animevideov3)",
-   "homepage": "https://github.com/Hany-Tools/downloads/releases/tag/component-movie-model-v1.0.0",
+   "homepage": "https://github.com/Hany-Tools/downloads/releases/tag/component-movie-model-v1.0.1",
    "used_by": ["movie-enhancer"],
    "sources": [
     {
      "type": "zip",
-     "url": "https://github.com/Hany-Tools/downloads/releases/download/component-movie-model-v1.0.0/movie-model-1.0.0.zip",
-     "size": 2330442,
-     "sha256": "ae3279fecdb639bff2300d38673b9445397ba3059efeb2f5f2e74cd163178175",
+     "url": "https://github.com/Hany-Tools/downloads/releases/download/component-movie-model-v1.0.1/movie-model-1.0.1.zip",
+     "size": 2330379,
+     "sha256": "9e8c9d024fe029f91250470c697b63ed8a4c2fbadcb7922c15d53ff58072ab41",
      "take": {
       "my-model.bin": "models/hany/my-model.bin",
       "my-model-sharp.bin": "models/hany/my-model-sharp.bin",
@@ -174,8 +174,8 @@
    ],
    "files": [
     {"path": "models/hany/my-model.bin", "size": 1247368, "sha256": "79d1fa5434ff67e3e41880fe50bb8b81710b6ece004eb78072affc5e5c14e1d9"},
-    {"path": "models/hany/my-model-sharp.bin", "size": 1247368, "sha256": "41e84835cea0f0383d6093a2c679831eb399a7feb37ef47e4c947ef4245be99a"},
-    {"path": "models/hany/models.json", "size": 118, "sha256": "b9317d69ea8b01730809960927f475d854c20b1ca3bd654882efc27994366317"}
+    {"path": "models/hany/my-model-sharp.bin", "size": 1247368, "sha256": "a3d1ed15d1ef16ed32252f54eda7534e50bdbcbeef0f4b02429be2ca546db385"},
+    {"path": "models/hany/models.json", "size": 118, "sha256": "b27e5eb91e4275f4e2d992f27eab599da2af3e82e2b3c184a8a419da2b9434f2"}
    ]
   },
   {
